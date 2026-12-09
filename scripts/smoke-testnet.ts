@@ -25,8 +25,10 @@ const step = (name: string, ok: boolean, extra: { txHash?: string; detail?: stri
   steps.push({ name, ok, ...extra, at: new Date().toISOString(), ms: Date.now() - t0 });
   console.log(`${ok ? "✓" : "✗"} ${name}${extra.txHash ? "  " + extra.txHash : ""}${extra.detail ? "  " + extra.detail : ""}`);
 };
+// Local E2E stacks only: the server trusts this header solely when it runs with E2E=1, so reruns get a fresh drip window.
+const testIp: Record<string, string> = process.env.E2E_CLIENT_IP ? { "x-e2e-client-ip": process.env.E2E_CLIENT_IP } : {};
 const j = async <T,>(path: string, init?: RequestInit): Promise<{ status: number; body: T }> => {
-  const r = await fetch(base + path, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  const r = await fetch(base + path, { ...init, headers: { "content-type": "application/json", ...testIp, ...(init?.headers ?? {}) } });
   return { status: r.status, body: (await r.json().catch(() => null)) as T };
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -47,7 +49,10 @@ try {
   real = cfgChain === 44005;
   const rpcUrl = process.env.AEVUM_RPC_URL ?? "https://rpc-test.qday.info";
   const pub = createPublicClient({ transport: http(rpcUrl) });
-  const token = (process.env.TUSD8_ADDRESS ?? "0x456569838f1d43009A91ebA4263147Afd7233483") as Hex;
+  const rpcChain = await pub.getChainId();
+  if (rpcChain !== cfgChain) throw new Error(`AEVUM_RPC_URL ${rpcUrl} is chain ${rpcChain} but the server runs on chain ${cfgChain}; set AEVUM_RPC_URL to the server's RPC.`);
+  // The token is whatever the escrow settles in (tUSD8 on Aevum, a mock locally): read it from the chain.
+  const token = (await pub.readContract({ address: h.body.escrow, abi: [{ type: "function", name: "token", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }] as const, functionName: "token" })) as Hex;
 
   const burner = privateKeyToAccount(generatePrivateKey());
   const drip = await j<{ txHash: Hex; error?: string; message?: string }>("/api/demo/drip", { method: "POST", body: JSON.stringify({ address: burner.address, product }) });

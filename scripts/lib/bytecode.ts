@@ -5,6 +5,7 @@ import type { Hex } from "viem";
 import { ROOT } from "./env";
 
 interface Artifact {
+  abi?: Array<{ type: string; name?: string }>;
   deployedBytecode: { object: Hex; immutableReferences?: Record<string, Array<{ start: number; length: number }>> };
   metadata?: { compiler?: { version?: string } };
 }
