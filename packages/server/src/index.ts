@@ -16,3 +16,5 @@ export * from "./orders";
 export * from "./pulse";
 export * from "./siwe";
 export * from "./sender";
+export * from "./goods";
+export * from "./agentrail";

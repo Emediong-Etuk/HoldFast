@@ -1,0 +1,16 @@
+{
+  "name": "@holdfast/agent",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A paying agent for the Holdfast 402 rail. Refuses hostile 402 bodies before it signs anything.",
+  "exports": { ".": "./src/index.ts" },
+  "bin": { "holdfast-agent": "./src/cli.ts" },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": { "@aevum-kit/aevum": "workspace:*", "@holdfast/quotes": "workspace:*", "viem": "2.57.12", "zod": "4.6.7" },
+  "devDependencies": { "@holdfast/server": "workspace:*", "sim": "workspace:*" }
+}

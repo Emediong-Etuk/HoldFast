@@ -168,10 +168,10 @@ export type DB = BetterSQLite3Database<Record<string, never>> & { $client: Datab
 
 const cache = new Map<string, DB>();
 
-/** Open (and migrate) the database. `":memory:"` for tests. */
+/** Open (and migrate) the database; one handle per directory. `":memory:"` (tests) is a fresh DB on every call. */
 export function openDb(dataDir: string): DB {
   const key = dataDir;
-  const hit = cache.get(key);
+  const hit = dataDir === ":memory:" ? undefined : cache.get(key);
   if (hit) return hit;
   let file = ":memory:";
   if (dataDir !== ":memory:") {
@@ -183,7 +183,7 @@ export function openDb(dataDir: string): DB {
   sqlite.pragma("busy_timeout = 5000");
   sqlite.exec(DDL);
   const db = drizzle(sqlite) as unknown as DB;
-  cache.set(key, db);
+  if (dataDir !== ":memory:") cache.set(key, db);
   return db;
 }
 

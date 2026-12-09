@@ -68,6 +68,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   const c = parsed.data;
   const isRealTestnet = c.CHAIN_ID === 44005;
+  if (c.NODE_ENV === "production" && c.WEBHOOK_SIGNING_SALT === "dev-only-salt-change-me-please") {
+    throw new ConfigError("WEBHOOK_SIGNING_SALT must be set in production (openssl rand -hex 32).");
+  }
   const who = (k: Hex | undefined, name: string) => {
     if (!k) return undefined;
     const a = privateKeyToAccount(k).address;

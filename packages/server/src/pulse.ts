@@ -11,7 +11,7 @@ export async function chainPulse(c: Config, cl: Clients, db: DB) {
   if (cache && Date.now() - cache.at < 5000) return cache.value;
   const now = await finalityNow(cl, db);
   const head = BigInt(now.head);
-  const logs = await cl.pub.getLogs({ address: c.TUSD8_ADDRESS, fromBlock: head - 999n, toBlock: head });
+  const logs = await cl.pub.getLogs({ address: c.TUSD8_ADDRESS, fromBlock: head > 999n ? head - 999n : 0n, toBlock: head });
   const transfers = parseEventLogs({ abi: erc20Abi, logs, eventName: "Transfer" });
   const volume = transfers.reduce((a, l) => a + l.args.value, 0n);
   const gasPrice = await cl.pub.getGasPrice();
