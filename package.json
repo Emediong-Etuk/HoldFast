@@ -33,7 +33,8 @@
     "smoke:testnet": "tsx scripts/smoke-testnet.ts",
     "verify": "tsx scripts/verify.ts",
     "verify:bytecode": "tsx scripts/verify-bytecode.ts",
-    "local": "tsx scripts/local-stack.ts"
+    "local": "tsx scripts/local-stack.ts",
+    "bootstrap:testnet": "tsx scripts/bootstrap-testnet.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

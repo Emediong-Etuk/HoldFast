@@ -13,6 +13,7 @@
     "@holdfast/quotes": "workspace:*",
     "viem": "2.57.12",
     "zod": "4.6.7",
-    "sim": "workspace:*"
+    "sim": "workspace:*",
+    "@holdfast/agent": "workspace:*"
   }
 }

@@ -150,6 +150,9 @@ importers:
       '@aevum-kit/aevum':
         specifier: workspace:*
         version: link:../packages/aevum
+      '@holdfast/agent':
+        specifier: workspace:*
+        version: link:../agent
       '@holdfast/finality':
         specifier: workspace:*
         version: link:../packages/finality
