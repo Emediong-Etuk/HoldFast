@@ -133,7 +133,7 @@ export function EvidenceList({ finality }: { finality: FinalityView | null | und
       <summary className="cursor-pointer select-none font-mono text-xs text-muted group-open:mb-2">RPC evidence ({finality.evidence.length} calls, source {finality.source})</summary>
       <ul className="space-y-2">
         {finality.evidence.map((e, i) => (
-          <li key={i} className="overflow-x-auto rounded-lg bg-ink-950 p-2 font-mono text-[11px] leading-relaxed text-fg-2">
+          <li key={i} tabIndex={0} className="overflow-x-auto rounded-lg bg-ink-950 p-2 font-mono text-[11px] leading-relaxed text-fg-2">
             <span className="text-final-2">{e.method}</span>({e.params.map((p) => JSON.stringify(p)).join(", ")}) →{" "}
             <span className="text-muted">{JSON.stringify(e.result)?.slice(0, 400)}</span>
           </li>

@@ -61,6 +61,8 @@ const env: Record<string, string> = {
   MAX_AUTH_WINDOW_SEC: "86400",
   AUTH_WINDOW_MARGIN_SEC: "300",
   EVIDENCE_DIR: resolve(ROOT, "evidence"),
+  // E2E only: each Playwright test presents its own client IP, so per-IP limits are tested, not shared.
+  ...(process.env.E2E === "1" ? { TRUSTED_IP_HEADER: "x-e2e-client-ip" } : {}),
 };
 writeFileSync(join(dataDir, "local.env"), Object.entries(env).map(([k, v]) => `${k}=${v}`).join("\n"));
 const childEnv = { ...process.env, ...env, NODE_ENV: prod ? "production" : "development", NEXT_TELEMETRY_DISABLED: "1" };
@@ -74,8 +76,9 @@ const run = (cmd: string, args: string[], cwd: string, name: string) => {
   kids.push(p);
   return p;
 };
-run("npx", ["tsx", "src/main.ts"], resolve(ROOT, "keeper"), "keeper");
-run("npx", prod ? ["next", "start", "-p", String(port)] : ["next", "dev", "-p", String(port)], resolve(ROOT, "web"), "web");
+// Real binaries, not npx wrappers: signals must reach the processes that hold ports.
+run(resolve(ROOT, "node_modules/.bin/tsx"), ["src/main.ts"], resolve(ROOT, "keeper"), "keeper");
+run(resolve(ROOT, "web/node_modules/.bin/next"), [prod ? "start" : "dev", "-p", String(port)], resolve(ROOT, "web"), "web");
 
 console.log(`\nHoldfast local stack
   web        http://localhost:${port}
@@ -85,11 +88,18 @@ console.log(`\nHoldfast local stack
   data       ${dataDir}
   verify     batches verify ~${verifyMs / 1000}s after virtualizing (SIM_VERIFY_MS)\n`);
 
+// Children must never outlive the stack (a stale web server on the port would talk to a dead chain).
+const killKids = () => {
+  for (const k of kids) if (k.exitCode === null) k.kill("SIGTERM");
+};
 const stop = async () => {
-  for (const k of kids) k.kill("SIGTERM");
+  killKids();
   await sim.stop();
   await anvil.stop();
   process.exit(0);
 };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
+process.on("SIGHUP", stop);
+process.on("exit", killKids);
+for (const k of kids) k.on("exit", (code) => code && code !== 0 && !k.killed && (console.error(`child exited with ${code}; stopping`), stop()));

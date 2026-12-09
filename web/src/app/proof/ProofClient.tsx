@@ -123,7 +123,7 @@ export function ProofClient() {
 
       <Card>
         <CardTitle>Keeper and relayer log</CardTitle>
-        <ul className="mt-3 max-h-80 space-y-1 overflow-auto font-mono text-xs">
+        <ul tabIndex={0} aria-label="Keeper log" className="mt-3 max-h-80 space-y-1 overflow-auto font-mono text-xs">
           {p?.keeperLog.map((k, i) => (
             <li key={i} className="flex flex-wrap gap-x-3">
               <span className="text-muted">{ago(k.t)}</span>

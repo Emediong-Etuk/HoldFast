@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Docs", description: "Integrate Holdf
 const REPO = process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/emediong-etuk/holdfast";
 
 function Code({ children }: { children: string }) {
-  return <pre className="mt-3 overflow-x-auto rounded-xl border border-ink-700 bg-ink-950 p-4 text-[12.5px] leading-relaxed text-fg-2">{children.trim()}</pre>;
+  return <pre tabIndex={0} aria-label="Code example" className="mt-3 overflow-x-auto rounded-xl border border-ink-700 bg-ink-950 p-4 text-[12.5px] leading-relaxed text-fg-2">{children.trim()}</pre>;
 }
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (

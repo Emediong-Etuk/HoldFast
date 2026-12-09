@@ -26,3 +26,5 @@ data/
 *.db-*
 test-results/
 playwright-report/
+web/test-results/
+web/playwright-report/

@@ -107,7 +107,7 @@ export function AgentsClient() {
               Demo agent <AddrLink address={cfg.agent} /> runs the same code as <code>pnpm agent run</code>. One run per visitor per two minutes.
             </CardHint>
           )}
-          <div className="mt-4 h-96 overflow-auto rounded-xl border border-ink-700 bg-ink-950 p-3 font-mono text-[12px] leading-relaxed" aria-live="polite">
+          <div tabIndex={0} role="log" aria-label="Agent run output" className="mt-4 h-96 overflow-auto rounded-xl border border-ink-700 bg-ink-950 p-3 font-mono text-[12px] leading-relaxed" aria-live="polite">
             {events.length === 0 && !running && <p className="text-faint">$ pnpm agent run --budget 0.05 --max-per-call 0.02 --calls 3</p>}
             <AnimatePresence initial={false}>
               {events.map((e, i) => {
@@ -143,7 +143,7 @@ export function AgentsClient() {
           </Card>
           <Card>
             <CardTitle>Run it yourself</CardTitle>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-ink-950 p-3 text-[12px] text-fg-2">{`export AGENT_PRIVATE_KEY=0x…   # a fresh key with a little tUSD8
+            <pre tabIndex={0} aria-label="Commands" className="mt-3 overflow-x-auto rounded-lg bg-ink-950 p-3 text-[12px] text-fg-2">{`export AGENT_PRIVATE_KEY=0x…   # a fresh key with a little tUSD8
 export ESCROW_ADDRESS=${cfg?.escrow ?? "0x…"}
 pnpm agent run --budget 0.10 --max-per-call 0.02 --calls 3 \\
   --url ${origin}
