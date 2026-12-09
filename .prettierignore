@@ -1,0 +1,11 @@
+contracts/lib
+contracts/out
+contracts/cache
+contracts/broadcast
+pnpm-lock.yaml
+node_modules
+.next
+evidence
+packages/aevum/src/holdfast-abi.ts
+web/public
+*.md

@@ -6,9 +6,16 @@
   "type": "module",
   "description": "Aevum testnet chain config, contract ABIs and helpers shared by the web app and examples.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./testing/anvil.ts"
   },
   "peerDependencies": {
     "viem": "^2.57.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "viem": "2.57.12"
   }
 }

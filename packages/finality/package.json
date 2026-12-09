@@ -1,0 +1,11 @@
+{
+  "name": "@holdfast/finality",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Turns public QDay Aevum RPC into a finality ladder with replayable evidence: PENDING → PAID → BATCHED → VIRTUALIZED → VERIFIED (→ SETTLED), plus REORGED / DROPPED.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "dependencies": {}
+}

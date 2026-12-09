@@ -1,0 +1,15 @@
+{
+  "name": "sim",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "AevumSim: a JSON-RPC proxy over anvil that answers zkevm_* and the safe/finalized tags with controllable finality.",
+  "exports": { ".": "./src/sim.ts" },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {},
+  "devDependencies": { "@holdfast/finality": "workspace:*", "@aevum-kit/aevum": "workspace:*", "viem": "2.57.12" }
+}

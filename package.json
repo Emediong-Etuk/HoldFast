@@ -1,19 +1,51 @@
 {
-  "name": "aevum-starter-kit",
+  "name": "holdfast",
   "version": "0.1.0",
   "private": true,
-  "description": "Starter kit for building on QDay Aevum testnet: Foundry contracts, a Next.js app and TypeScript examples.",
+  "description": "Holdfast: tUSD8 checkout and agent payments on QDay Aevum where Paid and Settled are two honest states. Based on Aevum Starter Kit (MIT, PQA Labs).",
   "license": "MIT",
   "packageManager": "pnpm@10.8.1",
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "pnpm --filter web build",
-    "typecheck": "pnpm -r typecheck",
-    "example": "pnpm --filter examples run",
-    "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && cd contracts && forge fmt",
+    "test": "vitest run",
+    "test:contracts": "cd contracts && forge test --no-match-path 'test/fork/*'",
+    "test:fork": "cd contracts && forge test --match-path 'test/fork/*' --fork-url ${AEVUM_RPC_URL:-https://rpc-test.qday.info}",
+    "test:e2e": "pnpm --filter web exec playwright test --trace off",
+    "test:report": "tsx scripts/test-report.ts",
+    "check:shanghai": "node tools/check-shanghai.mjs contracts/out",
+    "gen:abi": "node scripts/gen-abi.mjs",
+    "keeper": "pnpm --filter keeper start",
+    "keeper:once": "pnpm --filter keeper once",
+    "agent": "pnpm --filter agent cli",
+    "sim": "pnpm --filter sim start",
+    "phase0": "tsx scripts/phase0-probe.ts",
+    "measure:lag": "tsx scripts/measure-lag.ts",
+    "deploy:aevum": "tsx scripts/deploy.ts",
+    "smoke:testnet": "tsx scripts/smoke-testnet.ts",
+    "verify": "tsx scripts/verify.ts",
+    "verify:bytecode": "tsx scripts/verify-bytecode.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^22.10.0",
+    "eslint": "10.16.0",
+    "fast-check": "4.11.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "viem": "2.57.12",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   },
   "pnpm": {
     "overrides": {
@@ -21,7 +53,8 @@
       "ws@>=8.0.0 <8.21.0": "^8.21.0"
     },
     "onlyBuiltDependencies": [
-      "esbuild"
+      "esbuild",
+      "better-sqlite3"
     ]
   }
 }
