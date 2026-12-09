@@ -6,8 +6,10 @@ import { ctx, handle, json } from "@/lib/api";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** Committed evidence/*.json (copied into the image at /app/evidence). Resolved at runtime, not traced into the bundle. */
 function evidenceDir() {
-  for (const p of [resolve(process.cwd(), "evidence"), resolve(process.cwd(), "../evidence"), "/app/evidence"]) if (existsSync(p)) return p;
+  const candidates = [process.env.EVIDENCE_DIR, resolve(/*turbopackIgnore: true*/ process.cwd(), "evidence"), resolve(/*turbopackIgnore: true*/ process.cwd(), "../evidence")];
+  for (const p of candidates) if (p && existsSync(/*turbopackIgnore: true*/ p)) return p;
   return null;
 }
 
@@ -17,12 +19,12 @@ export const GET = handle(async (req) => {
   const dir = evidenceDir();
   const read = (f: string) => {
     try {
-      return dir ? JSON.parse(readFileSync(resolve(dir, f), "utf8")) : null;
+      return dir ? JSON.parse(readFileSync(/*turbopackIgnore: true*/ resolve(dir, f), "utf8")) : null;
     } catch {
       return null;
     }
   };
-  const files = dir ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : [];
+  const files = dir ? readdirSync(/*turbopackIgnore: true*/ dir).filter((f) => f.endsWith(".json")).sort() : [];
   const smokes = files.filter((f) => f.startsWith("smoke-"));
   const keeperLog = x.db.$client.prepare("SELECT t, action, data FROM keeper_log ORDER BY id DESC LIMIT 50").all() as Array<{ t: number; action: string; data: string }>;
   return json({

@@ -1,26 +1,45 @@
-import type { Metadata } from "next";
-import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
-import type { ReactNode } from "react";
-import { Header } from "@/components/Header";
-import { Providers } from "./providers";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const interTight = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-inter-tight", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
+import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { publicConfig } from "@/lib/publicConfig";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: { default: "Aevum Starter Kit", template: "%s · Aevum Starter Kit" },
-  description: "Build and test stablecoin payments on QDay Aevum testnet.",
+  title: { default: "Holdfast — stablecoin checkout that knows the difference between paid and settled", template: "%s · Holdfast" },
+  description:
+    "tUSD8 checkout and agent payments on QDay Aevum. Paid is non-custodial escrow at the first block; Settled is released to the merchant only after validators verify the batch.",
+  metadataBase: new URL(process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"),
+  openGraph: { title: "Holdfast", description: "Paid ≠ Settled. Stablecoin checkout on QDay Aevum with honest finality.", type: "website" },
+  icons: { icon: "/icon.svg" },
 };
+export const viewport: Viewport = { themeColor: "#06090e", colorScheme: "dark" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await headers(); // per-request rendering, so Next applies the CSP nonce to its scripts
+  const cfg = publicConfig();
   return (
-    <html lang="en" className={`${inter.variable} ${interTight.variable} ${jetbrains.variable}`}>
-      <body>
-        <Providers>
-          <Header />
-          {children}
+    <html lang="en">
+      <body className="min-h-dvh">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink-800 focus:px-4 focus:py-2">
+          Skip to content
+        </a>
+        <Providers config={cfg}>
+          <SiteHeader />
+          <main id="main" className="pb-24">
+            {!cfg && (
+              <div className="shell mt-6 rounded-xl border border-soft-line bg-soft-bg p-4 text-sm text-soft-2" role="status">
+                This Holdfast server is not configured yet (no escrow address). Live data is unavailable; see <code>.env.example</code>.
+              </div>
+            )}
+            {children}
+          </main>
+          <SiteFooter />
         </Providers>
       </body>
     </html>

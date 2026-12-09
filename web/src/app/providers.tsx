@@ -3,32 +3,28 @@
 import "@rainbow-me/rainbowkit/styles.css";
 import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { WagmiProvider } from "wagmi";
-import { NetworkProvider, useNetwork } from "@/lib/network";
-import { wagmiConfig } from "@/lib/wagmi";
+import { ConfigProvider } from "@/lib/client/config";
+import type { PublicConfig } from "@/lib/publicConfig";
+import { chainFor, makeWagmiConfig } from "@/lib/wagmi";
 
-const theme = darkTheme({ accentColor: "#0257FF", borderRadius: "medium" });
+const theme = darkTheme({ accentColor: "#2dd4bf", accentColorForeground: "#06090e", borderRadius: "medium" });
 
-/** Connect the wallet straight to the network picked in the header, not always the first one. */
-function RainbowKit({ children }: { children: ReactNode }) {
-  const { net } = useNetwork();
+export function Providers({ config, children }: { config: PublicConfig | null; children: ReactNode }) {
+  const [chain] = useState(() => chainFor(config?.chainId ?? 44005, config?.rpcUrl ?? "https://rpc-test.qday.info"));
+  const [wagmi] = useState(() => makeWagmiConfig(chain));
+  const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } }));
   return (
-    <RainbowKitProvider initialChain={net.chain} locale="en-US" theme={theme} appInfo={{ appName: "Aevum Starter Kit" }}>
-      {children}
-    </RainbowKitProvider>
-  );
-}
-
-export function Providers({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
-  return (
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <NetworkProvider>
-          <RainbowKit>{children}</RainbowKit>
-        </NetworkProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <ConfigProvider value={config}>
+      <WagmiProvider config={wagmi}>
+        <QueryClientProvider client={qc}>
+          <RainbowKitProvider initialChain={chain} locale="en-US" theme={theme} appInfo={{ appName: "Holdfast" }}>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+          </RainbowKitProvider>
+        </QueryClientProvider>
+      </WagmiProvider>
+    </ConfigProvider>
   );
 }

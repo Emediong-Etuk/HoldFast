@@ -32,7 +32,8 @@
     "deploy:aevum": "tsx scripts/deploy.ts",
     "smoke:testnet": "tsx scripts/smoke-testnet.ts",
     "verify": "tsx scripts/verify.ts",
-    "verify:bytecode": "tsx scripts/verify-bytecode.ts"
+    "verify:bytecode": "tsx scripts/verify-bytecode.ts",
+    "local": "tsx scripts/local-stack.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

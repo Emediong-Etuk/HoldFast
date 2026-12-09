@@ -1,33 +1,25 @@
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
-import {
-  injectedWallet,
-  metaMaskWallet,
-  rabbyWallet,
-  walletConnectWallet,
-} from "@rainbow-me/rainbowkit/wallets";
-import type { Chain } from "viem";
-import { createConfig, http, type Transport } from "wagmi";
-import { networks, walletConnectProjectId } from "./env";
+import { injectedWallet, metaMaskWallet, rabbyWallet, walletConnectWallet } from "@rainbow-me/rainbowkit/wallets";
+import { defineChain, type Chain } from "viem";
+import { createConfig, http } from "wagmi";
+import { aevumTestnet, localAnvil } from "@aevum-kit/aevum";
 
-const appName = "Aevum Starter Kit";
+export const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || undefined;
 
-// With a WalletConnect project id: extension wallets + QR for mobile wallets.
-// Without one: any injected browser wallet (MetaMask, Rabby, …) still works.
-const connectors = connectorsForWallets(
-  walletConnectProjectId
-    ? [
-        { groupName: "Popular", wallets: [metaMaskWallet, rabbyWallet, walletConnectWallet] },
-        { groupName: "More", wallets: [injectedWallet] },
-      ]
-    : [{ groupName: "Browser wallet", wallets: [injectedWallet] }],
-  { appName, projectId: walletConnectProjectId ?? "not-set" },
-);
+export function chainFor(chainId: number, rpcUrl: string): Chain {
+  const base = chainId === 44005 ? aevumTestnet : chainId === 31337 ? localAnvil : defineChain({ ...localAnvil, id: chainId, name: `Chain ${chainId}` });
+  return { ...base, rpcUrls: { default: { http: [rpcUrl] } } };
+}
 
-const chains = networks.map((n) => n.chain) as [Chain, ...Chain[]];
-
-export const wagmiConfig = createConfig({
-  chains,
-  connectors,
-  transports: Object.fromEntries(chains.map((c) => [c.id, http()])) as Record<number, Transport>,
-  ssr: true,
-});
+export function makeWagmiConfig(chain: Chain) {
+  const connectors = connectorsForWallets(
+    walletConnectProjectId
+      ? [
+          { groupName: "Popular", wallets: [metaMaskWallet, rabbyWallet, walletConnectWallet] },
+          { groupName: "More", wallets: [injectedWallet] },
+        ]
+      : [{ groupName: "Browser wallet", wallets: [injectedWallet] }],
+    { appName: "Holdfast", projectId: walletConnectProjectId ?? "not-set" },
+  );
+  return createConfig({ chains: [chain], connectors, transports: { [chain.id]: http() }, ssr: true });
+}

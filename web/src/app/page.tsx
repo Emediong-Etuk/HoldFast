@@ -1,199 +1,104 @@
-"use client";
+import Link from "next/link";
+import { ArrowRight, Bot, ShieldCheck, Store, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SoftZone } from "@/components/SoftZone";
+import { LiveNumbers } from "@/components/LiveNumbers";
+import { VideoSlot } from "@/components/VideoSlot";
 
-import { links, TUSD8_ADDRESS, erc20Abi } from "@aevum-kit/aevum";
-import { formatEther, formatUnits } from "viem";
-import { useAccount, useBalance, useBytecode, useReadContract, useWatchAsset } from "wagmi";
-import { CheckIcon, CrossIcon, WarnIcon } from "@/components/Icons";
-import { useToken } from "@/components/useToken";
-import { useNetwork } from "@/lib/network";
-import { short } from "@/lib/order";
-
-type Status = "ok" | "warn" | "bad" | "idle";
-interface Check {
-  title: string;
-  status: Status;
-  value: string;
-  detail: string;
-  action?: { label: string; href?: string; onClick?: () => void };
-}
-
-const DISCORD_FAUCET = "Verify in the QDay Discord, then run /faucet <your address> (1 tQDAY + 5 tUSD8, once). Docs › Get test tokens has the steps.";
-
-// Shown on a fork, where balances surprise people: they are the real testnet balances.
-const FORK_COPY = "Copied from Aevum testnet when the fork started. Spending it here doesn't touch the real testnet.";
-
-export default function SetupPage() {
-  const { net, select } = useNetwork();
-  const appChain = net.chain;
-  const chainMode = net.key;
-  const checkoutAddress = net.checkout;
-  const { address, isConnected, chainId, connector } = useAccount();
-  const onChain = isConnected && chainId === appChain.id;
-  const token = useToken();
-
-  const gas = useBalance({ address, chainId: appChain.id, query: { enabled: onChain } });
-  const tokenBal = useReadContract({
-    address: token.address,
-    abi: erc20Abi,
-    functionName: "balanceOf",
-    args: address ? [address] : undefined,
-    chainId: appChain.id,
-    query: { enabled: onChain && Boolean(token.address) },
-  });
-  const code = useBytecode({ address: checkoutAddress, chainId: appChain.id, query: { enabled: Boolean(checkoutAddress) } });
-
-  // Wallets don't list tokens on custom networks by themselves. This asks the wallet to show it
-  // on the network it is on now (the app's network, since the button only shows when onChain).
-  const { watchAsset } = useWatchAsset();
-  const addToken =
-    onChain && token.address
-      ? {
-          label: `Add ${token.symbol} to wallet`,
-          onClick: () =>
-            watchAsset({ type: "ERC20", options: { address: token.address!, symbol: token.symbol, decimals: token.decimals } }),
-        }
-      : undefined;
-
-  const gasValue = gas.data?.value;
-  const tokenValue = tokenBal.data;
-
-  const checks: Check[] = [
-    isConnected
-      ? { title: "Wallet connected", status: "ok", value: short(address ?? ""), detail: `${connector?.name ?? "Wallet"} is connected.` }
-      : { title: "Wallet connected", status: "bad", value: "not connected", detail: "Connect MetaMask, Rabby or any browser wallet with the button at the top right." },
-    !isConnected
-      ? { title: "Network", status: "idle", value: "—", detail: `Needs ${appChain.name} (${appChain.id}).` }
-      : onChain
-        ? { title: "Network", status: "ok", value: `chain ${appChain.id}`, detail: `Connected to ${appChain.rpcUrls.default.http[0]}.` }
-        : {
-            title: "Network",
-            status: "bad",
-            value: `chain ${chainId}`,
-            detail: `Switch to ${appChain.name} (${appChain.id}). Your wallet will offer to add it.`,
-            action: { label: "Switch network", onClick: () => select(net.key) },
-          },
-    !onChain || gasValue === undefined
-      ? { title: `Gas (${appChain.nativeCurrency.symbol})`, status: "idle", value: "—", detail: "Pays for transactions. Gasless checkout doesn't need it." }
-      : gasValue > 0n
-        ? { title: `Gas (${appChain.nativeCurrency.symbol})`, status: "ok", value: `${Number(formatEther(gasValue)).toFixed(4)} ${appChain.nativeCurrency.symbol}`, detail: chainMode === "fork" ? FORK_COPY : "1 tQDAY covers hundreds of contract calls at 1 gwei." }
-        : chainMode === "aevum"
-          ? { title: "Gas (tQDAY)", status: "warn", value: "0 tQDAY", detail: DISCORD_FAUCET, action: { label: "Open web faucet", href: links.faucetWeb } }
-          : { title: "Gas", status: "warn", value: "0", detail: chainMode === "fork" ? "Give yourself tQDAY and tUSD8 with `make deal TO=<address>`." : "Import one of anvil's default accounts into your wallet (local chain only)." },
-    !onChain || tokenValue === undefined
-      ? { title: `${token.symbol} balance`, status: "idle", value: "—", detail: "The stablecoin the checkout uses (6 decimals)." }
-      : tokenValue > 0n
-        ? { title: `${token.symbol} balance`, status: "ok", value: `${formatUnits(tokenValue, token.decimals)} ${token.symbol}`, detail: chainMode === "fork" ? "Ready to pay. Also copied from Aevum testnet." : "Ready to pay.", action: addToken }
-        : chainMode === "aevum"
-          ? { title: "tUSD8 balance", status: "warn", value: "0 tUSD8", detail: DISCORD_FAUCET, action: addToken }
-          : { title: `${token.symbol} balance`, status: "warn", value: "0", detail: chainMode === "fork" ? "On a fork, give yourself tUSD8 with `make deal TO=<address>`." : "MockUSD8 lets anyone mint: `make mint TO=<address>`.", action: addToken },
-    !checkoutAddress
-      ? { title: "Checkout contract", status: "warn", value: "not set", detail: chainMode === "aevum" ? "Deploy it with `make deploy-aevum`, then set NEXT_PUBLIC_CHECKOUT_AEVUM in web/.env.local." : chainMode === "fork" ? "Deploy it with `make deploy-fork`, then set NEXT_PUBLIC_CHECKOUT_FORK in web/.env.local." : "Deploy it with `make deploy-local`, then set NEXT_PUBLIC_CHECKOUT_LOCAL in web/.env.local." }
-      : code.isLoading
-        ? { title: "Checkout contract", status: "idle", value: short(checkoutAddress), detail: "Looking it up…" }
-        : code.data && code.data !== "0x"
-          ? { title: "Checkout contract", status: "ok", value: short(checkoutAddress), detail: "Deployed and reachable." }
-          : { title: "Checkout contract", status: "bad", value: short(checkoutAddress), detail: `No contract at this address on ${appChain.name}. Check the address in web/.env.local.` },
-  ];
-
-  const passed = checks.filter((c) => c.status === "ok").length;
-  const left = checks.length - passed;
-
+export default function Home() {
   return (
-    <main className="shell">
-      <section className="page-head">
+    <div>
+      <section className="shell pt-16 sm:pt-24" id="tour-hero">
+        <p className="eyebrow">QDay Aevum · tUSD8 · Decentralized payments</p>
+        <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-[1.05] sm:text-6xl">
+          Paid is not settled.
+          <br />
+          <span className="text-muted">Holdfast shows you both.</span>
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg text-fg-2">
+          Stablecoin checkout and agent payments on Aevum. The money goes into a non-custodial escrow at the first block — <span className="text-soft-2">Paid</span>. It reaches the
+          merchant only after Aevum&apos;s validators verify the batch — <span className="text-final-2">Settled</span>. Nothing in between is dressed up as final.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/try">
+              Buy something with tUSD8 <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/agents">
+              <Bot /> Watch an agent pay
+            </Link>
+          </Button>
+        </div>
+        <div className="mt-12">
+          <SoftZone />
+        </div>
+      </section>
+
+      <section className="shell mt-20">
+        <h2 className="text-2xl font-semibold sm:text-3xl">Why this matters on Aevum</h2>
+        <p className="mt-3 max-w-3xl text-fg-2">
+          Aevum produces a block every second, but a block is only final once its batch is verified by M-of-N validators. We measured that gap at roughly an hour, arriving in bursts
+          (see <Link href="/monitor">the monitor</Link>). A checkout that says &ldquo;done&rdquo; at the first block is telling a merchant something the chain has not promised yet.
+        </p>
+        <LiveNumbers />
+      </section>
+
+      <section className="shell mt-20 grid gap-4 md:grid-cols-3">
+        {[
+          { icon: Wallet, title: "Buyers", text: "Sign one gasless authorization for the exact amount, to the escrow only. Follow the receipt from Paid to Settled with a link for every step." },
+          { icon: Store, title: "Merchants", text: "Set your own risk on-chain: deliver small orders at Paid, hold large ones for Settled. Balances split into settled and in-flight. Signed webhooks per stage." },
+          { icon: Bot, title: "Agents", text: "HTTP 402 with a signed quote. The agent checks payee, chain, price and budget before signing — and refuses a hostile 402 outright." },
+        ].map(({ icon: Icon, title, text }) => (
+          <Card key={title}>
+            <Icon className="size-5 text-final" />
+            <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+            <p className="mt-2 text-sm text-fg-2">{text}</p>
+          </Card>
+        ))}
+      </section>
+
+      <section className="shell mt-20 grid items-start gap-8 lg:grid-cols-2">
         <div>
-          <p className="eyebrow">Step 0 · Before you build</p>
-          <h1>Is your setup ready for Aevum?</h1>
-          <p className="lede">We check your wallet, network, balances and contract, and tell you exactly what to fix.</p>
-        </div>
-        <div className="score" aria-live="polite">
-          <span className="score-num">
-            {passed}
-            <small> / {checks.length}</small>
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: left ? "var(--warn)" : "var(--good)" }}>
-            {left ? `${left} item${left > 1 ? "s" : ""} to fix` : "Ready to build"}
-          </span>
-        </div>
-      </section>
-
-      <section className="grid-2" aria-label="Checks">
-        <div className="card flush">
-          {checks.map((c) => (
-            <div className="check" key={c.title}>
-              <div className={`chip ${c.status}`}>
-                {c.status === "ok" ? <CheckIcon /> : c.status === "bad" ? <CrossIcon /> : c.status === "warn" ? <WarnIcon /> : null}
-              </div>
-              <div className="check-body">
-                <div className="check-top">
-                  <span className="check-title">{c.title}</span>
-                  <span className={`check-value ${c.status === "warn" ? "warn" : c.status === "bad" ? "bad" : ""}`}>{c.value}</span>
+          <h2 className="text-2xl font-semibold sm:text-3xl">How it works</h2>
+          <ol className="mt-6 space-y-5">
+            {[
+              ["Quote", "The merchant signs an EIP-712 quote: amount, order id, expiry. The link carries it; no account needed."],
+              ["Pay", "The buyer signs EIP-3009 receiveWithAuthorization for exactly that amount to the escrow, with a nonce bound to the order. The relayer submits it; the escrow checks it received exactly the amount."],
+              ["Watch", "Our finality engine reads Aevum's own zkevm_* RPC methods: batch, virtual batch, verified batch. A rollback is detected by block hash, and the watchtower re-submits the same signed payment."],
+              ["Settle", "When the batch is verified, the merchant's keeper releases the funds. If the keeper vanishes, anyone can settle after 24 hours. There is no owner, admin, pause or upgrade."],
+            ].map(([t, d], i) => (
+              <li key={t} className="grid grid-cols-[32px_1fr] gap-3">
+                <span className={`flex size-8 items-center justify-center rounded-full border font-mono text-sm ${i < 3 ? "border-soft-line text-soft-2" : "border-final-line text-final-2"}`}>{i + 1}</span>
+                <div>
+                  <p className="font-display font-medium">{t}</p>
+                  <p className="text-sm text-fg-2">{d}</p>
                 </div>
-                <p className="check-detail">{c.detail}</p>
-                {c.action && (
-                  <div className="check-action">
-                    {c.action.href ? (
-                      <a className="btn small" href={c.action.href} target="_blank" rel="noreferrer">
-                        {c.action.label}
-                      </a>
-                    ) : (
-                      <button type="button" className="btn small" onClick={c.action.onClick}>
-                        {c.action.label}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
+              </li>
+            ))}
+          </ol>
         </div>
-
-        <div className="stack">
-          <div className="card">
-            <h2>Network details</h2>
-            <p className="sub">
-              Already set in <code>packages/aevum/src/chain.ts</code>.
-              {chainMode === "fork" && " Balances start as a copy of Aevum testnet; what you spend here stays on your machine."}
-            </p>
-            <dl className="kv">
-              <dt>Name</dt>
-              <dd>{appChain.name}</dd>
-              <dt>Chain ID</dt>
-              <dd>{appChain.id}</dd>
-              <dt>RPC</dt>
-              <dd>{appChain.rpcUrls.default.http[0]}</dd>
-              <dt>Explorer</dt>
-              <dd>{net.hasExplorer ? links.explorer.replace("https://", "") : "none (local chain)"}</dd>
-              <dt>tUSD8</dt>
-              <dd>{chainMode === "local" ? "MockUSD8 (local)" : `${short(TUSD8_ADDRESS)} · 6 dec`}</dd>
-              <dt>EVM</dt>
-              <dd>shanghai</dd>
-            </dl>
-            {isConnected && !onChain && (
-              <button type="button" className="btn secondary block" style={{ marginTop: 16 }} onClick={() => select(net.key)}>
-                Add {appChain.name} to wallet
-              </button>
-            )}
-          </div>
-
-          <div className="card info">
-            <h2>Known gotchas</h2>
-            <ul>
-              <li>
-                Compile with <code>evm_version = &quot;shanghai&quot;</code>. Cancun builds deploy, then fail with <em>invalid opcode: MCOPY</em>.
-              </li>
-              <li>
-                <code>eth_getLogs</code> accepts at most 1,000 blocks per call. Use <code>getLogsChunked</code> from the kit.
-              </li>
-              <li>No WebSocket RPC. Poll over HTTPS.</li>
-              <li>Contract verification on the explorer isn&apos;t available yet. Link your repo and deployment in your submission instead.</li>
-              <li>
-                Judging counts activity <strong>on Aevum</strong>. Payments that settle only on another chain don&apos;t count.
-              </li>
-            </ul>
-          </div>
-        </div>
+        <VideoSlot src="/media/demo.mp4" title="Two-minute demo" />
       </section>
-    </main>
+
+      <section className="shell mt-20">
+        <Card className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-1 size-5 shrink-0 text-final" />
+            <div>
+              <p className="font-display text-lg font-semibold">Every claim links to a transaction, a block, an RPC call or a test.</p>
+              <p className="text-sm text-muted">Deploy, real payments and settlements, rollback drills, coverage and the full test report.</p>
+            </div>
+          </div>
+          <Button asChild variant="secondary">
+            <Link href="/proof">
+              See the proof <ArrowRight />
+            </Link>
+          </Button>
+        </Card>
+      </section>
+    </div>
   );
 }
