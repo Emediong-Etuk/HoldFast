@@ -34,3 +34,21 @@ export async function getLogsChunked<E extends AbiEvent>(
   }
   return out as GetLogsReturnType<E>;
 }
+
+/**
+ * All logs of one contract over any range (every event type), split into ≤1,000-block requests.
+ * Decode with viem's `parseEventLogs`. Holdfast's indexer uses this so one pass costs one call per
+ * 1,000 blocks instead of one per event type.
+ */
+export async function getAllLogsChunked(
+  client: PublicClient,
+  { address, fromBlock, toBlock, step = MAX_LOG_RANGE }: { address: Address; fromBlock: bigint; toBlock: bigint; step?: bigint },
+) {
+  if (step < 1n || step > MAX_LOG_RANGE) throw new Error(`step must be between 1 and ${MAX_LOG_RANGE}`);
+  const out: Awaited<ReturnType<PublicClient["getLogs"]>> = [];
+  for (let start = fromBlock; start <= toBlock; start += step) {
+    const stop = start + step - 1n > toBlock ? toBlock : start + step - 1n;
+    out.push(...(await client.getLogs({ address, fromBlock: start, toBlock: stop })));
+  }
+  return out;
+}

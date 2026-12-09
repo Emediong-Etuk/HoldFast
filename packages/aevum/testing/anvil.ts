@@ -16,6 +16,11 @@ import {
   type Abi,
   type Address,
   type Hex,
+  type Chain,
+  type Transport,
+  type WalletClient,
+  type PublicClient,
+  type TestClient,
 } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 
@@ -99,12 +104,12 @@ export function localChain(url: string, chainId: number) {
 export interface Deployed {
   anvil: Anvil;
   chain: ReturnType<typeof localChain>;
-  pub: ReturnType<typeof createPublicClient>;
-  test: ReturnType<typeof createTestClient>;
+  pub: PublicClient<Transport, Chain>;
+  test: TestClient;
   deployer: PrivateKeyAccount;
   token: Address;
   escrow: Address;
-  wallet(account: PrivateKeyAccount): ReturnType<typeof createWalletClient>;
+  wallet(account: PrivateKeyAccount): WalletClient<Transport, Chain, PrivateKeyAccount>;
   mint(to: Address, amount: bigint): Promise<void>;
 }
 
@@ -113,10 +118,10 @@ export async function deployLocal(o: { chainId?: number; anvil?: Anvil } = {}): 
   const anvil = o.anvil ?? (await startAnvil({ chainId: o.chainId }));
   const chain = localChain(anvil.url, anvil.chainId);
   const transport = http(anvil.url);
-  const pub = createPublicClient({ chain, transport });
-  const test = createTestClient({ chain, transport, mode: "anvil" });
+  const pub = createPublicClient({ chain, transport }) as PublicClient<Transport, Chain>;
+  const test = createTestClient({ chain, transport, mode: "anvil" }) as unknown as TestClient;
   const deployer = privateKeyToAccount(ANVIL_KEYS[0]);
-  const wallet = (account: PrivateKeyAccount) => createWalletClient({ chain, transport, account });
+  const wallet = (account: PrivateKeyAccount) => createWalletClient({ chain, transport, account }) as WalletClient<Transport, Chain, PrivateKeyAccount>;
   const w = wallet(deployer);
   const mock = artifact("MockUSD8");
   const esc = artifact("HoldfastEscrow");

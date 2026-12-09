@@ -1,0 +1,21 @@
+{
+  "name": "keeper",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Holdfast keeper: indexer + settler + watchtower + webhooks. `pnpm keeper` (loop) or `pnpm keeper:once` (single pass, GitHub Actions fallback).",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "once": "tsx src/main.ts --once",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@aevum-kit/aevum": "workspace:*",
+    "@holdfast/finality": "workspace:*",
+    "@holdfast/quotes": "workspace:*",
+    "@holdfast/server": "workspace:*",
+    "viem": "2.57.12"
+  },
+  "devDependencies": { "sim": "workspace:*" }
+}

@@ -1,0 +1,77 @@
+{
+  "rpc": "https://rpc-test.qday.info",
+  "at": "2026-12-09T20:08:36.540Z",
+  "chainId": 44005,
+  "head": "5308699",
+  "avgBlockTimeSec": 1.015,
+  "tusd8": {
+    "name": "tUSD8",
+    "decimals": 6,
+    "version": "2",
+    "DOMAIN_SEPARATOR": "0x7838e6c46f8f9874236c9747d9896552a03d22c7c3e701b198879de2cb658022",
+    "authorizationState": {
+      "exists": true,
+      "sample": false
+    },
+    "implementation": "0xd6be708f41b07b2f4a7b48889b8e16626e317597",
+    "selectorsInCode": {
+      "receiveWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)": true,
+      "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)": true,
+      "cancelAuthorization(address,bytes32,uint8,bytes32,bytes32)": true,
+      "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)": true
+    }
+  },
+  "zkevm": {
+    "zkevm_batchNumber": {
+      "ok": true,
+      "result": "0xaebfc"
+    },
+    "zkevm_virtualBatchNumber": {
+      "ok": true,
+      "result": "0xaeb43"
+    },
+    "zkevm_verifiedBatchNumber": {
+      "ok": true,
+      "result": "0xaea62"
+    },
+    "zkevm_consolidatedBlockNumber": {
+      "ok": true,
+      "result": "0x50f124"
+    },
+    "zkevm_batchNumberByBlockNumber": {
+      "ok": true,
+      "result": "0xaebfc"
+    },
+    "zkevm_isBlockVirtualized": {
+      "ok": true,
+      "result": false
+    },
+    "zkevm_isBlockConsolidated": {
+      "ok": true,
+      "result": false
+    }
+  },
+  "tags": {
+    "latest": "5308708",
+    "safe": "5304612",
+    "finalized": "5304612",
+    "consolidated": "5304612",
+    "finalizedEqualsConsolidated": true,
+    "lagBlocks": "4096"
+  },
+  "getLogs1500": {
+    "ok": false,
+    "error": "eth_getLogs: block range too large, max range: 1000"
+  },
+  "getLogs1000": {
+    "ok": true
+  },
+  "eth_newFilter": {
+    "ok": true,
+    "result": "0x0a000000000000001101eaa635698fe0"
+  },
+  "batchRequests": true,
+  "gasPrice": "1000000000",
+  "x402": "QDay docs say an x402 facilitator is live on Aevum testnet, but publish no endpoint or contract address (checked qday-wiki, Dec 2026). Holdfast settles through its own escrow.",
+  "gate": "GO: zkevm_* served; finality observable"
+}
