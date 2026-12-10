@@ -13,6 +13,12 @@ Updated after each phase. Evidence links point at files in this repository.
 | 6 · Hardening | Done; testnet smoke run on 2026-12-10 | Local: `smoke:testnet --full` all green, `pnpm verify` passes through AevumSim. Testnet: smoke #1 failed on stale reads from the RPC pool (kept as evidence); after the fixes, smoke #2 passed policy, drip, 10 gasless payments, approve + pay, refund and agent calls. Settles wait on Aevum's verifier, which stalled at 01:42 UTC. | `evidence/smoke-*.json`, `evidence/verifier-backlog-2026-12-10.json` |
 | 7 · Ship | Mostly done | README (brief order), ARCHITECTURE, VIDEO_SCRIPTS + recorder + ffmpeg recipe, SUBMISSION checklist, Dockerfile (web + keeper, split keys, root only to hand over the disk), compose, Render Blueprint, CI (gitleaks, Foundry, Slither, Vitest, Playwright, GHCR), fallback keeper cron, DECISIONS, THREAT_MODEL. Live on Render's free plan at https://holdfast-bny6.onrender.com since 2026-12-10; one payment through it verified by smoke. | `.github/workflows/`, `docs/` |
 
+- **CI is green on `main`** (run 48649970050: contracts, typescript, e2e, gitleaks and the GHCR image all pass). Three fixes:
+  - The keeper decides an order is due by chain time, since Foundry 1.10.1's anvil runs ahead of the wall clock. CI now pins Foundry to v1.10.1.
+  - The fuzz test reads `vm.getBlockTimestamp()`, so it passes under coverage.
+  - The GHCR tag uses a lowercase owner.
+- **The paid agent endpoint `/api/agent/data/[topic]` had never been committed**, because `.gitignore`'s `data/` matched its folder. It is now committed, and the live site returns 402 on it.
+
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).
