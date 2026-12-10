@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-10T13:18:19.024Z",
-  "commit": "ca650ed6e95e696c25edb8176e0eb3c077d8bebf",
+  "generatedAt": "2026-12-10T22:43:13.252Z",
+  "commit": "92a4e7ccf817e84cf92ee3b33d27284113bfd61f",
   "totals": {
     "contracts": {
       "passed": 75,
       "failed": 0,
       "skipped": 0,
-      "ms": 44619
+      "ms": 40159
     },
     "slither": {
       "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "ms": 2273
+      "ms": 2249
     },
     "unit": {
-      "passed": 153,
+      "passed": 156,
       "failed": 0,
       "skipped": 0,
-      "ms": 22534
+      "ms": 20278
     },
     "e2e": {
-      "passed": 22,
+      "passed": 23,
       "failed": 0,
       "skipped": 0,
-      "ms": 111612
+      "ms": 107332
     }
   },
   "coverage": {

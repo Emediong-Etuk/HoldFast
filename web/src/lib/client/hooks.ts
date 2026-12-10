@@ -14,6 +14,10 @@ export interface FinalityNow {
   lagBlocks: number;
   lagSeconds: number;
   source: string;
+  /** Seconds since the head block's timestamp. */
+  headAgeSec: number;
+  /** True when the real chain has produced no block for over a minute. */
+  halted: boolean;
 }
 
 export function useFinalityNow(intervalMs = 5000) {

@@ -1,4 +1,4 @@
-import { kvGet } from "@holdfast/server";
+import { finalityNow, kvGet } from "@holdfast/server";
 import { ctx, handle, json } from "@/lib/api";
 
 export const runtime = "nodejs";
@@ -9,8 +9,8 @@ export const GET = handle(async (req) => {
   const x = await ctx(req);
   let rpc: Record<string, unknown> = { ok: false };
   try {
-    const s = await x.cl.source.chainStatus();
-    rpc = { ok: true, head: s.head.toString(), verified: s.consolidatedBlock.toString(), degraded: x.cl.rpc.degraded };
+    const s = await finalityNow(x.cl);
+    rpc = { ok: true, head: String(s.head), verified: String(s.consolidatedBlock), headAgeSec: s.headAgeSec, halted: s.halted, degraded: x.cl.rpc.degraded };
   } catch (e) {
     rpc = { ok: false, error: (e as Error).message, degraded: x.cl.rpc.degraded };
   }
@@ -20,7 +20,7 @@ export const GET = handle(async (req) => {
   const keeperAgo = hb ? Math.round((Date.now() - hb.at) / 1000) : null;
   const low = (w: string | null) => w !== null && BigInt(w) >= 0n && BigInt(w) < 200_000_000_000_000_000n;
   const out = {
-    ok: Boolean(rpc.ok) && keeperAgo !== null && keeperAgo < 600 && !low(relayerWei),
+    ok: Boolean(rpc.ok) && !rpc.halted && keeperAgo !== null && keeperAgo < 600 && !low(relayerWei),
     chainId: x.c.CHAIN_ID,
     escrow: x.c.ESCROW_ADDRESS,
     finalitySource: x.cl.source.name,

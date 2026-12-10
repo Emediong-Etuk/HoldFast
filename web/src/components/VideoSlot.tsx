@@ -39,5 +39,3 @@ export function VideoSlot({ src, title, fallbackUrl }: { src: string; title: str
   );
 }
 
-export const PITCH_VIDEO = { src: "/videos/pitch.mp4", title: "Pitch: paid when it's paid, settled when it's final (≤ 3 min)", fallbackUrl: process.env.NEXT_PUBLIC_PITCH_VIDEO_URL || undefined };
-export const TECH_VIDEO = { src: "/videos/tech.mp4", title: "Technical walkthrough: architecture, transactions, tests (≤ 3 min)", fallbackUrl: process.env.NEXT_PUBLIC_TECH_VIDEO_URL || undefined };

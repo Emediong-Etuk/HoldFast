@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-10T22:37:30.549Z",
+  "rpc": "https://rpc-test.qday.info",
+  "method": "eth_getBlockByNumber",
+  "headTimestampUtc": "2026-12-10T22:36:50.000Z",
+  "averageSeconds": {
+    "last1000Blocks": 2.103,
+    "last10000Blocks": 2.1401
+  },
+  "reads": [
+    {
+      "number": "5367295",
+      "timestamp": 1796942210
+    },
+    {
+      "number": "5366295",
+      "timestamp": 1796940107
+    },
+    {
+      "number": "5357295",
+      "timestamp": 1796920809
+    }
+  ]
+}

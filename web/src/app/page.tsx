@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SoftZone } from "@/components/SoftZone";
 import { LiveNumbers } from "@/components/LiveNumbers";
-import { PITCH_VIDEO, VideoSlot } from "@/components/VideoSlot";
+import { VideoSlot } from "@/components/VideoSlot";
+import { PITCH_VIDEO } from "@/lib/videos";
 import { AddrLink, TxLink } from "@/components/bits";
 import { deployEvidence, lagSummary, testSummary } from "@/lib/evidence";
 import { publicConfig } from "@/lib/publicConfig";
@@ -61,7 +62,7 @@ export default function Home() {
       <section className="shell mt-20">
         <h2 className="text-2xl font-semibold sm:text-3xl">The problem, measured</h2>
         <p className="mt-3 max-w-3xl text-lg text-fg-2" id="problem">
-          On QDay Aevum a tUSD8 payment shows &ldquo;Paid&rdquo; after one block of about 1.0 second, but{" "}
+          On QDay Aevum a tUSD8 payment shows &ldquo;Paid&rdquo; after one block (1–2 s), but{" "}
           <a href={DOCS.consensus} className="link">
             QDay&apos;s own consensus docs
           </a>{" "}

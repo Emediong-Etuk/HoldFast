@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ChainHaltBanner } from "@/components/ChainHaltBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { publicConfig } from "@/lib/publicConfig";
 import { Providers } from "./providers";
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Providers config={cfg}>
           <SiteHeader />
           <main id="main" className="pb-24">
+            {cfg && <ChainHaltBanner />}
             {!cfg && (
               <div className="shell mt-6 rounded-xl border border-soft-line bg-soft-bg p-4 text-sm text-soft-2" role="status">
                 This Holdfast server is not configured yet (no escrow address). Live data is unavailable; see <code>.env.example</code>.

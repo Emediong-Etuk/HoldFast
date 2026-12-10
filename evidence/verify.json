@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-10T20:19:56.548Z",
+  "at": "2026-12-10T22:37:35.128Z",
   "rpc": "https://rpc-test.qday.info",
   "chainId": 44005,
   "escrow": "0xc25d924544cde3541abd5119cf7dd21cf7b68da0",
-  "head": "5362546",
+  "head": "5367295",
   "finality": {
     "verifiedBatch": "717744",
     "consolidatedBlock": "5328129",
@@ -11,32 +11,32 @@
       {
         "method": "eth_blockNumber",
         "params": [],
-        "result": "0x51d376",
-        "at": "2026-12-10T20:19:40.645Z"
+        "result": "0x51e5ff",
+        "at": "2026-12-10T22:37:18.892Z"
       },
       {
         "method": "zkevm_batchNumber",
         "params": [],
-        "result": "0xb0601",
-        "at": "2026-12-10T20:19:40.645Z"
+        "result": "0xb07e8",
+        "at": "2026-12-10T22:37:18.892Z"
       },
       {
         "method": "zkevm_virtualBatchNumber",
         "params": [],
-        "result": "0xafec0",
-        "at": "2026-12-10T20:19:40.645Z"
+        "result": "0xb0063",
+        "at": "2026-12-10T22:37:18.892Z"
       },
       {
         "method": "zkevm_verifiedBatchNumber",
         "params": [],
         "result": "0xaf3b0",
-        "at": "2026-12-10T20:19:40.645Z"
+        "at": "2026-12-10T22:37:18.892Z"
       },
       {
         "method": "zkevm_consolidatedBlockNumber",
         "params": [],
         "result": "0x514d01",
-        "at": "2026-12-10T20:19:40.645Z"
+        "at": "2026-12-10T22:37:18.892Z"
       },
       {
         "method": "eth_getBlockByNumber",
@@ -68,7 +68,7 @@
           "uncles": [],
           "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
         },
-        "at": "2026-12-10T20:19:40.645Z"
+        "at": "2026-12-10T22:37:18.892Z"
       }
     ]
   },
@@ -91,7 +91,7 @@
     {
       "name": "conservation",
       "ok": true,
-      "detail": "blocks 5350340–5362546: 47 events; ΣPaid 930000 − ΣSettled 0 − ΣRefunded 10000 = 920000; totalUnsettled() 920000; tUSD8 held 920000 (base units, 6 decimals)"
+      "detail": "blocks 5350340–5367295: 47 events; ΣPaid 930000 − ΣSettled 0 − ΣRefunded 10000 = 920000; totalUnsettled() 920000; tUSD8 held 920000 (base units, 6 decimals)"
     },
     {
       "name": "settled only after verified",
@@ -101,7 +101,7 @@
     {
       "name": "evidence transactions",
       "ok": true,
-      "detail": "64 transactions in docs/EVIDENCE.md; all mined with status 1"
+      "detail": "68 transactions in docs/EVIDENCE.md; all mined with status 1"
     }
   ],
   "settled": [],

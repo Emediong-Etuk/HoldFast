@@ -9,7 +9,8 @@ import { api } from "@/lib/client/api";
 import { useExplorer } from "@/lib/client/config";
 import { ago, dur, n, short, tusd8 } from "@/lib/format";
 import { toneOf } from "@/lib/stages";
-import { PITCH_VIDEO, TECH_VIDEO, VideoSlot } from "@/components/VideoSlot";
+import { VideoSlot } from "@/components/VideoSlot";
+import { PITCH_VIDEO, TECH_VIDEO } from "@/lib/videos";
 
 interface Proof {
   escrow: string;

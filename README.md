@@ -1,14 +1,26 @@
 # Holdfast
 
-**Honest "Paid" for tUSD8 on QDay Aevum.** A payment lands in a non-custodial escrow in the first block (**Paid**, about 1 s). The escrow releases it to the merchant (**Settled**) only after QDay's M-of-N validators verify the batch that holds it. Merchants and AI-agent sellers publish a delivery policy on-chain: small amounts can deliver instantly within an exposure cap, and everything else delivers at Settled.
+**Honest "Paid" for tUSD8 on QDay Aevum.** A payment lands in a non-custodial escrow in the first block (**Paid**, one block: 1–2 s). The escrow releases it to the merchant (**Settled**) only after QDay's M-of-N validators verify the batch that holds it. Merchants and AI-agent sellers publish a delivery policy on-chain: small amounts can deliver instantly within an exposure cap, and everything else delivers at Settled.
 
-> On QDay Aevum a tUSD8 payment shows "Paid" after one block of about 1.0 second. QDay's own consensus docs say it can still be reorganized until M-of-N validators verify its batch. We measured that gap at **about 4,900 blocks: about 83 minutes, p95 about 97 minutes** ([evidence/lag-2026-12-09T19-50-21-977Z.json](evidence/lag-2026-12-09T19-50-21-977Z.json): 719 samples over 120 min). QDay's Payment Protocol says merchants get funds only after that verification. Yet the official starter kit sends tUSD8 straight to the merchant in the first block, and the explorer shows only "Success".
+> On QDay Aevum a tUSD8 payment shows "Paid" after one block (1.0 s on average on 2026-12-09, 2.1 s on 2026-12-10: [blocktime-2026-12-10T22-37-30-549Z.json](evidence/blocktime-2026-12-10T22-37-30-549Z.json)). QDay's own consensus docs say it can still be reorganized until M-of-N validators verify its batch. We measured that gap at **about 4,900 blocks: about 83 minutes, p95 about 97 minutes** ([evidence/lag-2026-12-09T19-50-21-977Z.json](evidence/lag-2026-12-09T19-50-21-977Z.json): 719 samples over 120 min). QDay's Payment Protocol says merchants get funds only after that verification. Yet the official starter kit sends tUSD8 straight to the merchant in the first block, and the explorer shows only "Success".
 
 ![The finality ladder: a no-wallet purchase climbs Paid → Batched → Posted → Verified → Settled](docs/media/ladder.gif)
 
 *The ladder, recorded on the local stack (`pnpm dev:all`), where AevumSim compresses Aevum's ~83-minute verification into seconds. On testnet the same receipt climbs at Aevum's pace. Record it again with `pnpm record:demo --shots ladder`.*
 
 Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
+
+## Judges, start here
+
+No wallet, key or funds needed. The first visit can take about a minute while Render's free plan wakes up.
+
+1. **Do:** open [/try](https://holdfast-bny6.onrender.com/try), keep the chain-pulse report (0.01 tUSD8), press **Create a demo wallet in this tab**, then **Get 0.01 demo tUSD8**, then pay in step 3. **See:** the drip and the payment, each an explorer link, and the report delivered at **Paid**, because 0.01 is under the merchant's on-chain instant-delivery cap of 0.05.
+2. **Do:** press **Open the receipt**. **See:** the ladder Paid → Batched → Posted to L1 → Verified → Settled, each reached stage with the RPC call and result that proves it. On testnet it stops before Verified for now: Aevum's verifier has been stalled since 01:42 UTC on 2026-12-10, so nothing is shown as Settled.
+3. **Do:** go back and buy the pro dataset (0.50 tUSD8). **See:** it is paid but not delivered. It is above the cap, so it waits for Settled.
+4. **Do:** open [/agents](https://holdfast-bny6.onrender.com/agents) and press **3 × pulse (0.01)**. **See:** an agent paying over HTTP 402, and the list of hostile 402s it refuses without signing; each is a test in `agent/test/agent.test.ts`.
+5. **Do:** `curl -i https://holdfast-bny6.onrender.com/api/agent/data/pulse`. **See:** `402` with `scheme: "holdfast-exact"`, a merchant-signed quote and the merchant's on-chain policy.
+6. **Do:** open [/proof](https://holdfast-bny6.onrender.com/proof). **See:** every real payment and its stage, the latest smoke run, the test counts and both videos.
+7. **Do:** clone, then `pnpm install && pnpm verify` (section 4b). **See:** `ALL CHECKS PASSED` against testnet with no keys: no admin surface, funds conserved, nothing settled before Verified, every evidence transaction mined.
 
 ---
 
@@ -18,10 +30,10 @@ Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 | --- | --- |
 | Live site | **[holdfast-bny6.onrender.com](https://holdfast-bny6.onrender.com)** · [health](https://holdfast-bny6.onrender.com/api/health) · [proof](https://holdfast-bny6.onrender.com/proof). Render free plan: the first visit after 15 idle minutes can take about a minute to wake |
 | Pitch video (2:29) | [`web/public/videos/pitch.mp4`](web/public/videos/pitch.mp4), also on `/` and `/proof`, with captions · narration and shot list: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md). The full ladder to Settled is shown on the local simulated chain, labelled on screen, because Aevum's verifier was stalled on recording day |
-| Technical walkthrough (2:42) | [`web/public/videos/tech.mp4`](web/public/videos/tech.mp4), also on `/proof`: architecture, the contract, the finality rule, the chaos test, a real payment on the explorer, `pnpm verify`, tests and limits. Both videos have a voiceover and burned-in captions |
+| Technical walkthrough (2:42) | [`web/public/videos/tech.mp4`](web/public/videos/tech.mp4), also on `/proof`: architecture, the contract, the finality rule, the chaos test, a real payment on the explorer, `pnpm verify`, tests and limits. Both videos have a voiceover and burned-in captions. Its test counts (153, 22) predate two later tests; the current counts are in section 9 |
 | Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
 | Escrow on Aevum testnet | [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0) |
-| Every transaction we sent | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Every transaction | [docs/EVIDENCE.md](docs/EVIDENCE.md): what our scripts sent, plus every escrow transaction found on chain by `pnpm evidence:sync` |
 
 ## 2. Why this only makes sense on Aevum
 
@@ -57,7 +69,7 @@ stateDiagram-v2
   Refunded --> [*]
 ```
 
-Off-chain, Holdfast tracks a payment through a ladder: **Paid → In batch → Virtualized → Verified → Settled**. It never shows a stage before the RPC proves it, and it never rounds a stage up.
+Off-chain, Holdfast tracks a payment through a ladder: **Paid → Batched → Posted to L1 (virtualized) → Verified → Settled**. It never shows a stage before the RPC proves it, and it never rounds a stage up.
 
 **Gasless pay**
 
@@ -182,11 +194,11 @@ The escrow has **no owner, admin, pause, upgrade or sweep function**. Funds leav
 
 ## 6. Proof of deployment
 
-Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Testnet smoke runs are in `evidence/smoke-*.json`.
+Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Scripts log their own transactions as they send them. `pnpm evidence:sync` reads the escrow's events from chain and adds any escrow transaction not yet listed, such as payments made through the live site; it added 4 on 2026-12-10. Drips the site sends to visitors' burners are not listed. Testnet smoke runs are in `evidence/smoke-*.json`.
 
 | Type | Count | Example |
 | --- | --- | --- |
-| Gasless payments (`payWithAuthorization`) | 14 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
+| Gasless payments (`payWithAuthorization`) | 18 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
 | Agent calls paid over the 402 rail (gasless) | 25 | [`0xa895c339…`](https://explorer-test.qday.info/tx/0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd) |
 | Approve + `pay` (payer's own gas) | 1 | [`0x01cda33a…`](https://explorer-test.qday.info/tx/0x01cda33a3a13e029d74f3324bf36e0842597b77d817659fa0214161f0ff4c1e3) |
 | Refund by the merchant | 1 | [`0x97687d0b…`](https://explorer-test.qday.info/tx/0x97687d0b396591f44c977d2ac97a800a9e615fbec6472359180985121a47e3ca) |
@@ -202,7 +214,8 @@ Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EV
 | Head − verified lag | 4,876 blocks (≈ 83 min) | 5,707 blocks (≈ 97 min) | [lag sampler, 719 samples / 120 min](evidence/lag-2026-12-09T19-50-21-977Z.json) |
 | Time to Verified | 77 min (n = 261) | 96 min | same file |
 | Time to Virtualized | 31 min (n = 533) | 34 min | same file |
-| Block time | 1.015 s | | [evidence/phase0.json](evidence/phase0.json) |
+| Block time, 2026-12-09 | 1.015 s | | [evidence/phase0.json](evidence/phase0.json) |
+| Block time, 2026-12-10 | 2.10 s (last 1,000 blocks) | 2.14 s (last 10,000) | [blocktime-2026-12-10T22-37-30-549Z.json](evidence/blocktime-2026-12-10T22-37-30-549Z.json), `pnpm block-time` |
 
 On 2026-12-10 Aevum's verifier stalled. At 12:42 UTC the verified frontier was still block 5,327,961 from 01:42 UTC: 23,016 blocks (11 hours) and 3,053 batches behind ([evidence/verifier-backlog-2026-12-10.json](evidence/verifier-backlog-2026-12-10.json)). Holdfast showed that day's payments as Paid / In batch and held them, which is the point. Settles from that backlog appear in EVIDENCE.md once the batches are verified.
 
@@ -222,7 +235,7 @@ On 2026-12-10 Aevum's verifier stalled. At 12:42 UTC the verified frontier was s
 Read the finality of any transaction:
 
 ```bash
-curl -s https://<host>/api/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974/finality
+curl -s https://holdfast-bny6.onrender.com/api/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974/finality
 ```
 
 Use the finality library in your own app:
@@ -243,6 +256,20 @@ The full analysis is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md): 19 threats
 - **Small balances.** The relayer and keeper hold at most 2 tQDAY each, and the demo merchant at most 2 tUSD8. On chain 44005 the server refuses anvil's public keys.
 - **No analytics or personal data.** Rate limits key on salted IP hashes.
 
+**Guarantees**
+
+| Guarantee | How it is enforced | Where, and the test that proves it |
+| --- | --- | --- |
+| Nobody can take escrowed funds: no owner, admin, pause, upgrade or sweep | No such function exists; the EIP-1967 slots are empty | [`HoldfastEscrow.sol`](contracts/src/HoldfastEscrow.sol); `pnpm verify` checks the deployed ABI and slots; `invariant_fundsOnlyToRightfulParties` |
+| Funds leave only to the merchant (settle) or back to the payer (refund) | Both paths pay fixed addresses from the stored payment | `test_refund_toPayerOnly`, `test_settle_wrongMerchantArgReverts`, `invariant_fundsOnlyToRightfulParties` |
+| An order is paid at most once, even if a signed payment is re-submitted | The EIP-3009 nonce is `keccak256(escrow, merchant, orderId)` | `test_pay_revertsTwice`, `test_payWithAuthorization_resubmitAfterRollback`, keeper `CHAOS` test |
+| The buyer pays exactly the quoted amount to this escrow for this order | The merchant-signed EIP-712 quote is checked on chain; the escrow checks the balance it received | `test_pay_revertsAlteredAmount`, `test_payWithAuthorization_signatureCannotChangeAmount`, `test_feeOnTransferToken_rejected` |
+| No settle before the merchant's hold; strangers only after 24 h | `releaseAfter` and `PUBLIC_SETTLE_DELAY` checked against `block.timestamp` | `test_settle_keeperBeforeHoldReverts`, `test_settle_strangerBefore24hReverts`, `invariant_noEarlySettle` |
+| Our keeper settles only after the batch is Verified | Off chain: the keeper checks the consolidated frontier and passes `verifiedBatch`; `pnpm verify` audits every Settled event | [`keeper/src/pass.ts`](keeper/src/pass.ts) `settleDue`; keeper test "settle (only after verified)" |
+| Escrowed money is always covered | `totalUnsettled` equals Paid − Settled − Refunded and never exceeds the balance | `invariant_balanceCoversUnsettled`, `invariant_unsettledAccounting`; `pnpm verify` on testnet |
+| No stage is shown before the RPC proves it, and none is rounded up | The finality engine holds the last confirmed stage on a lagging or failing node | [`packages/finality`](packages/finality/src) tests: "numbers going backwards hold the last confirmed stage", "property: with random faults, stages are monotonic unless REORGED" |
+| Server keys never reach the browser | No key in a `NEXT_PUBLIC_` variable; anvil's keys refused on 44005 | e2e "public config never leaks a key"; unit "refuses anvil's public keys on Aevum testnet"; gitleaks in CI |
+
 **Residual risks:**
 
 - `verifiedBatch` is the settler's claim, audited off-chain by `pnpm verify`.
@@ -258,8 +285,8 @@ Full numbers are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md), generated by `pn
 | Contracts (Foundry: unit, 5 fuzz × 10,000 runs, 5 invariants × 256 × 100) | 75 passed, 0 failed |
 | Coverage, `HoldfastEscrow.sol` | lines 99.15 %, branches 100 %, functions 100 % |
 | Slither | 0 high, 0 medium (lows triaged in [slither-triage.json](docs/slither-triage.json)) |
-| TypeScript (Vitest): finality engine, keeper chaos test (rollback → re-submitted → settled once), relayer, 402 rail | 153 passed |
-| End to end (Playwright on the local stack, including mobile 390×844, reduced motion and axe) | 22 passed |
+| TypeScript (Vitest): finality engine, keeper chaos test (rollback → re-submitted → settled once), relayer, 402 rail | 156 passed |
+| End to end (Playwright on the local stack, including mobile 390×844, reduced motion and axe) | 23 passed |
 | Testnet smoke | `evidence/smoke-*.json` |
 
 ## 10. Environment variables
@@ -285,12 +312,28 @@ The full list with comments is in [`.env.example`](.env.example).
 
 ## 11. Honest limitations
 
+**What is real and what is simulated**
+
+| Part | On Aevum testnet (real) | Simulated, and where |
+| --- | --- | --- |
+| Escrow contract | Deployed at `0xc25d…8da0`, bytecode matched by `pnpm verify:bytecode` | Anvil copies in tests |
+| tUSD8 | The canonical testnet token | A mock tUSD8 on anvil for tests and `pnpm dev:all` |
+| Payments (gasless, `pay`, refund, policy, agent 402) | 44 payments, 1 refund and 2 policy updates, all in [EVIDENCE.md](docs/EVIDENCE.md) | Also run on anvil in tests |
+| Finality stages Paid → Batched → Posted to L1 | Read live from Aevum's `zkevm_*` RPC | AevumSim fakes the same RPC methods locally |
+| Verified and Settled | **Not yet on testnet**: the verifier has been stalled since 01:42 UTC on 2026-12-10, after our escrow was deployed, so 0 payments have been settled | Shown end to end on AevumSim: the pitch video's ladder clip (labelled on screen), the README GIF, the e2e tests |
+| Reorg and re-submission | Not observed on Aevum | The chaos test rolls anvil back |
+| Agent CLI and seller | Real 402 calls against the live site | — |
+| Lag and block-time numbers | Measured from Aevum (`evidence/lag-*.json`, `evidence/blocktime-*.json`) | — |
+
+**Known limitations**
+
 - **The contract cannot see finality.** Aevum's EVM has no precompile for batch state, so `verifiedBatch` in `settle` is a claim recorded in the event and audited off-chain by `pnpm verify`. Holdfast limits the damage a bad keeper can do: it can release funds only to the rightful merchant, and only after the merchant's own hold.
 - **Holdfast stops at Verified.** The final commitment of the state root to Abelian's PoW chain is not visible from the L2 RPC.
 - **Reorg handling is proven on a fork, not observed on testnet.** The chaos test rolls anvil back and shows re-submission settling exactly once. We have not seen a real Aevum reorg.
 - **Cancel-in-window.** A payer can cancel a 3009 authorization before it is relayed, and instant delivery happens at Paid. Both risks are bounded by `instantDeliveryMax` and `maxUnsettledPerPayer`.
 - **The relayer and keeper are centralized, but replaceable.** Anyone can submit `payWithAuthorization`, and anyone can settle 24 hours after payment.
 - **Testnet only.** It runs as a single instance with SQLite. On Render's free plan the database resets on restart and is rebuilt from chain, and the watchtower only covers payments relayed since the last restart.
+- **Aevum can stop producing blocks.** It did for several minutes on the evening of 2026-12-10. The site then shows a banner, and `/api/health` reports `halted`; payments sent meanwhile wait for the chain.
 - **The verifier backlog is not ours to control.** When Aevum's verified batch falls hours behind, as it did on 2026-12-10, large payments wait that long for Settled. Holdfast shows the wait honestly.
 - **QDay's x402 facilitator** publishes no endpoint or contract address yet ([phase0.json](evidence/phase0.json)). Holdfast's 402 rail settles through its own escrow on Aevum.
 
@@ -319,7 +362,7 @@ What the free plan changes:
 
 - **There is no persistent disk.** SQLite lives in the container and resets on every restart or deploy. Nothing on chain is lost: the keeper rebuilds the payment index from the escrow's events on its first pass (about 30 s, measured).
 - **What does reset:** the `/monitor` lag history, rate-limit counters, merchant webhook settings and the watchtower's copies of signed authorizations. The watchtower can only re-submit a rolled-back payment it relayed since the last restart.
-- **Memory:** the web app and keeper together use about 230 MB of the 512 MB, measured with both running under a 512 MB cap.
+- **Memory:** the web app and keeper together used 110–155 MB, measured on 2026-12-10 with the slim image running both under a 512 MB cap.
 
 On a paid plan, add a disk at `/data` (see the comment in `render.yaml`). The image already hands the disk to its unprivileged user. `PUBLIC_BASE_URL` defaults to Render's `RENDER_EXTERNAL_URL`; set it only for a custom domain.
 
@@ -330,5 +373,6 @@ As a fallback, [`keeper-cron.yml`](.github/workflows/keeper-cron.yml) runs `pnpm
 - Based on **Aevum Starter Kit (MIT, PQA Labs)**. Its README is kept at [docs/STARTER_KIT.md](docs/STARTER_KIT.md), with [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
 - Uses Foundry, OpenZeppelin Contracts (MIT), viem, wagmi, RainbowKit, Next.js and Tailwind.
 - Holdfast is MIT licensed.
+- **Prior work and AI assistance.** Everything outside the starter kit was written for this challenge between 2026-12-09 and 2026-12-11. It was built with Claude Code (Anthropic) as the coding assistant: code, tests, docs and the video edits. The video voiceover is ElevenLabs text-to-speech. Every number and transaction in this repo comes from a script run, not from the assistant.
 
 Design decisions are in [docs/DECISIONS.md](docs/DECISIONS.md) and the build log in [docs/PROGRESS.md](docs/PROGRESS.md).

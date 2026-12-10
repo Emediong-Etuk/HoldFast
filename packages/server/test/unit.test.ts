@@ -15,6 +15,7 @@ import {
   deliverDue,
   deliveryLog,
   enqueue,
+  finalityNow,
   guardedLookup,
   hit,
   ipHash,
@@ -271,5 +272,28 @@ describe("reads against an RPC pool of nodes at different heights", () => {
     let n = 0;
     await expect(simulateFresh(async () => { if (++n < 3) throw new Error("stale"); return "ok"; }, 3, 1)).resolves.toBe("ok");
     await expect(simulateFresh(async () => { throw new Error("really reverts"); }, 2, 1)).rejects.toThrow("really reverts");
+  });
+});
+
+describe("chain halt", () => {
+  // A fake source and RPC: head block 100 stamped `headTs`, verified block 50.
+  const fake = (name: "cdk" | "sim", headTs: number) =>
+    ({
+      source: { name, chainStatus: async () => ({ head: 100n, batch: 10n, virtualBatch: 9n, verifiedBatch: 5n, consolidatedBlock: 50n }) },
+      rpc: { batch: async () => [{ timestamp: "0x" + headTs.toString(16) }, { timestamp: "0x" + (headTs - 600).toString(16) }] },
+    }) as unknown as Parameters<typeof finalityNow>[0];
+  const T = 1_800_000_000;
+
+  it("flags the real chain as halted only after more than a minute without a block", async () => {
+    expect((await finalityNow(fake("cdk", T - 30), undefined, T * 1000)).halted).toBe(false);
+    const r = await finalityNow(fake("cdk", T - 61), undefined, T * 1000 + 10_000);
+    expect(r.halted).toBe(true);
+    expect(r.headAgeSec).toBe(71);
+  });
+
+  it("never on the simulator, and a head stamped ahead of this clock counts as fresh", async () => {
+    expect((await finalityNow(fake("sim", T - 3600), undefined, T * 1000 + 20_000)).halted).toBe(false);
+    const ahead = await finalityNow(fake("cdk", T + 40), undefined, T * 1000 + 30_000);
+    expect(ahead).toMatchObject({ halted: false, headAgeSec: 0 });
   });
 });

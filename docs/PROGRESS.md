@@ -19,6 +19,14 @@ Updated after each phase. Evidence links point at files in this repository.
   - The GHCR tag uses a lowercase owner.
 - **The paid agent endpoint `/api/agent/data/[topic]` had never been committed**, because `.gitignore`'s `data/` matched its folder. It is now committed, and the live site returns 402 on it.
 
+- **Judge review fixes (2026-12-10, evening).**
+  - The homepage pitch video plays again. It had shown "Video coming soon" because of a server/client import bug.
+  - "Judges, start here" steps added to the README, along with a guarantees table, a real-versus-simulated table and an AI-assistance statement.
+  - A chain-halt banner, plus `halted` in `/api/health`.
+  - `pnpm evidence:sync` added the 4 live-site payments to EVIDENCE.md. `pnpm verify` passes with 68 transactions.
+  - Block time quoted with dates (`pnpm block-time`).
+  - Tests: 75 contracts, 156 Vitest, 23 e2e.
+
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).

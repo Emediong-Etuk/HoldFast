@@ -55,3 +55,12 @@ test("guided tour walks across pages", async ({ page }) => {
   await expect(page).toHaveURL(/\/try$/);
   await expect(page.locator(".driver-popover-title")).toHaveText("A real store");
 });
+
+test("both videos play from the site: pitch on / and both on /proof", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('video source[src="/videos/pitch.mp4"]')).toHaveCount(1);
+  await expect(page.getByText("Video coming soon")).toHaveCount(0);
+  await page.goto("/proof");
+  await expect(page.locator("video")).toHaveCount(2);
+  await expect(page.locator('video source[src="/videos/tech.mp4"]')).toHaveCount(1);
+});

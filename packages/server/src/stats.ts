@@ -24,13 +24,20 @@ export function statsFromDb(db: DB, windowMs: number, now = Date.now()): Finalit
   return computeStats(loadSamples(db, now - windowMs - 6 * 3600_000), windowMs, now);
 }
 
-let nowCache: { at: number; value: ChainSample & { lagBlocks: number; lagSeconds: number; source: string } } | null = null;
+let nowCache: { at: number; value: ChainSample & { lagBlocks: number; lagSeconds: number; source: string; headAgeSec: number; halted: boolean } } | null = null;
 
 /** Live frontier, cached for 2 s so a burst of page loads costs one RPC batch. */
+/** Seconds without a new block before the chain counts as halted (blocks normally come every 1–3 s). */
+export const HALT_AFTER_SEC = 60;
+
 export async function finalityNow(cl: Clients, db?: DB, now = Date.now()) {
   if (nowCache && now - nowCache.at < 2000) return nowCache.value;
   const s = await takeSample(cl.source, cl.rpc, now);
-  const value = { ...s, lagBlocks: s.head - s.consolidatedBlock, lagSeconds: s.headTs - s.consolidatedTs, source: cl.source.name };
+  // A real chain that has stopped producing blocks (Aevum's sequencer halted for minutes on 2026-12-10). Not on the
+  // local simulator, whose anvil mines only when a transaction arrives. Block timestamps can run ahead of this clock.
+  const headAgeSec = Math.max(0, Math.floor(now / 1000) - s.headTs);
+  const halted = cl.source.name !== "sim" && headAgeSec > HALT_AFTER_SEC;
+  const value = { ...s, lagBlocks: s.head - s.consolidatedBlock, lagSeconds: s.headTs - s.consolidatedTs, source: cl.source.name, headAgeSec, halted };
   nowCache = { at: now, value };
   if (db) {
     const last = db.$client.prepare("SELECT MAX(t) AS t FROM finality_samples").get() as { t: number | null };

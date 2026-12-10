@@ -27,6 +27,8 @@ To rebuild it: record the footage (below), put the narration lines in `recording
 
 ## 2. Technical walkthrough: as recorded (2:42)
 
+The test counts spoken at the end (153 TypeScript, 22 end to end) were current when it was recorded on 2026-12-10. Tests added later that day (chain-halt detection, video players) bring them to 156 and 23; see [TEST_REPORT.md](TEST_REPORT.md).
+
 `web/public/videos/tech.mp4`, built the same way (`pnpm build:videos tech`), captions burned in and in `tech.vtt`. Code views are real excerpts of the repository with their line numbers, rendered by `scripts/video/make-pages.py`; terminal views replay the captured output of real runs on 2026-12-10 (the chaos test, and `pnpm verify` against Aevum testnet); the explorer, `/docs` and `/proof` shots are live. All are filmed by `scripts/video/record-tech.ts`.
 
 | # | Footage | Narration | On-screen label |
