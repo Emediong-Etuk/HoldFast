@@ -162,7 +162,9 @@ async function main() {
   if (unknown.length) throw new Error(`unknown shots: ${unknown.join(", ")}; known: ${Object.keys(SHOTS).join(", ")}`);
   mkdirSync(OUT, { recursive: true });
   console.log(`recording ${wanted.length} shots from ${BASE} → ${OUT}`);
-  const browser = await chromium.launch();
+  // Behind an outbound proxy (HTTPS_PROXY set), the browser must use it too; elsewhere this is a no-op.
+  const proxy = process.env.HTTPS_PROXY ?? process.env.https_proxy;
+  const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: process.env.NO_PROXY ?? process.env.no_proxy } } : {});
   try {
     for (const s of wanted) await record(browser, s, SHOTS[s]!);
   } finally {
