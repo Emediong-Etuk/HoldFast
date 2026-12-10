@@ -106,6 +106,10 @@ describe("reorg detection", () => {
     expect((await engine.getFinality(TX)).stage).toBe("VIRTUALIZED");
     chain.rollback(10);
     chain.remine(3);
+    // One observation is not proof: hold the last stage, flagged degraded.
+    const first = await engine.getFinality(TX);
+    expect(first.stage).toBe("VIRTUALIZED");
+    expect(first.degraded).toBe(true);
     const r = await engine.getFinality(TX);
     expect(r.stage).toBe("REORGED");
     // watchtower re-submits; included again at a new height
@@ -125,7 +129,33 @@ describe("reorg detection", () => {
     chain.rollback(3);
     chain.remine(2);
     chain.receipts.set(TX, stale);
+    expect((await engine.getFinality(TX)).stage).not.toBe("REORGED");
     expect((await engine.getFinality(TX)).stage).toBe("REORGED");
+  });
+
+  it("a lagging node (head below the paid block, no receipt) never reports REORGED", async () => {
+    const { chain, engine } = setup();
+    chain.mine(10);
+    chain.include(TX); // 11
+    chain.mine(2);
+    chain.virtualized = 13;
+    expect((await engine.getFinality(TX)).stage).toBe("VIRTUALIZED");
+    // Simulate a pool node that is 5 blocks behind: no block 11, no receipt, head 8.
+    const saved = { head: chain.head, blocks: new Map(chain.blocks), receipts: new Map(chain.receipts), virtualized: chain.virtualized };
+    chain.rollback(8);
+    for (let i = 0; i < 5; i++) {
+      const f = await engine.getFinality(TX);
+      expect(f.stage).toBe("VIRTUALIZED");
+      expect(f.degraded).toBe(true);
+    }
+    // The pool answers from an up-to-date node again: nothing happened.
+    chain.head = saved.head;
+    chain.blocks = saved.blocks;
+    chain.receipts = saved.receipts;
+    chain.virtualized = saved.virtualized;
+    const back = await engine.getFinality(TX);
+    expect(back.stage).toBe("VIRTUALIZED");
+    expect(back.degraded).toBe(false);
   });
 
   it("waitFor rejects with FinalityReorgError", async () => {
@@ -133,6 +163,7 @@ describe("reorg detection", () => {
     chain.include(TX);
     await engine.getFinality(TX);
     chain.rollback(0);
+    chain.remine(3); // the chain moves on past the rolled-back block
     await expect(engine.waitFor(TX, "VERIFIED", { pollMs: 1, timeoutMs: 1000 })).rejects.toBeInstanceOf(FinalityReorgError);
   });
 

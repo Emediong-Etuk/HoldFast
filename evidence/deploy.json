@@ -1,0 +1,15 @@
+{
+  "chainId": 44005,
+  "escrow": "0xc25d924544cde3541abd5119cf7dd21cf7b68da0",
+  "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "txHash": "0x5a89517a3a454cf4a0207be1d000bebedccb910b770d06ee37f0ee2fd5232c71",
+  "block": 5350340,
+  "deployer": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+  "gasUsed": "2308543",
+  "commit": "2cf092200331cd721f18989fb5b74c4dec71c6bf",
+  "compiler": "0.8.24+commit.e11b9ed9",
+  "bytecodeMatches": true,
+  "bytecodeCheck": "identical (immutables masked)",
+  "deployedAt": "2026-12-10T12:22:55.972Z",
+  "explorer": "https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0"
+}

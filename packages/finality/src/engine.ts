@@ -15,6 +15,8 @@ interface Seen {
   block: bigint;
   hash: string;
   maxStage: Stage;
+  /** Consecutive observations that suggest a reorg (receipt gone, block missing or replaced). */
+  suspect?: number;
 }
 
 interface Receipt {
@@ -35,6 +37,12 @@ export interface EngineOptions {
   rpc: RpcClient;
   /** A submitted tx with no receipt after this long is DROPPED. Default 3 min. */
   dropAfterMs?: number;
+  /**
+   * Consecutive reorg-looking observations needed before REORGED is reported. Default 2.
+   * Aevum's public RPC is a pool of nodes at different heights: one lagging node answers "no receipt"
+   * for a fresh transaction, which is not a reorg.
+   */
+  reorgConfirmations?: number;
   now?: () => number;
 }
 
@@ -46,11 +54,14 @@ export interface EngineOptions {
  *    data never moves a stage forward: the last confirmed stage is held and `degraded` is set.
  *  - Stages are monotonic for a tracked tx, except a move to REORGED (receipt gone or the block at the
  *    first-seen height now has a different hash). A tx re-included after a reorg restarts from PAID.
+ *  - A reorg must be seen by a node whose head has reached the paid block, on `reorgConfirmations`
+ *    consecutive checks. A node that is simply behind never causes REORGED.
  */
 export class FinalityEngine {
   private readonly source: FinalitySource;
   private readonly rpc: RpcClient;
   private readonly dropAfterMs: number;
+  private readonly reorgConfirmations: number;
   private readonly now: () => number;
   private readonly seen = new Map<string, Seen>();
   private readonly submitted = new Map<string, number>();
@@ -59,6 +70,7 @@ export class FinalityEngine {
     this.source = o.source;
     this.rpc = o.rpc;
     this.dropAfterMs = o.dropAfterMs ?? 180_000;
+    this.reorgConfirmations = Math.max(1, o.reorgConfirmations ?? 2);
     this.now = o.now ?? Date.now;
   }
 
@@ -117,12 +129,28 @@ export class FinalityEngine {
     }
 
     const prev = this.seen.get(key);
-    if (!receipt) {
-      if (prev) {
-        // We saw it in a block before; the receipt is gone: rolled back.
-        prev.maxStage = "REORGED";
-        return base("REORGED", { block: prev.block, blockHash: prev.hash });
+    /** Count a reorg-looking observation; report REORGED only once it is confirmed by an up-to-date node. */
+    const suspect = async (): Promise<Finality> => {
+      const p = prev!;
+      if (p.maxStage === "REORGED") return base("REORGED", { block: p.block, blockHash: p.hash });
+      let head: bigint | null = null;
+      try {
+        head = hexToBig(await rec.request<string>("eth_blockNumber"));
+      } catch {
+        /* unknown: hold */
       }
+      if (head === null || head < p.block) {
+        // This node has not reached the block we saw: it is behind, not reorganized.
+        return base(p.maxStage, { block: p.block, blockHash: p.hash, degraded: true });
+      }
+      p.suspect = (p.suspect ?? 0) + 1;
+      if (p.suspect < this.reorgConfirmations) return base(p.maxStage, { block: p.block, blockHash: p.hash, degraded: true });
+      p.maxStage = "REORGED";
+      return base("REORGED", { block: p.block, blockHash: p.hash });
+    };
+    if (!receipt) {
+      // We saw it in a block before and the receipt is gone: rolled back, or this node is behind.
+      if (prev) return suspect();
       const sentAt = this.submitted.get(key);
       if (sentAt !== undefined && this.now() - sentAt > this.dropAfterMs) return base("DROPPED");
       return base("PENDING");
@@ -140,16 +168,17 @@ export class FinalityEngine {
         return base(prev.maxStage, { block: prev.block, blockHash: prev.hash, degraded: true });
       }
       if (!canonAtPrev || canonAtPrev.hash.toLowerCase() !== prev.hash.toLowerCase()) {
-        if (receipt.blockHash.toLowerCase() === prev.hash.toLowerCase()) {
-          // Receipt still points at the orphaned block: the node has not caught up. Report the reorg.
-          prev.maxStage = "REORGED";
-          return base("REORGED", { block: prev.block, blockHash: prev.hash });
+        if (!canonAtPrev || receipt.blockHash.toLowerCase() === prev.hash.toLowerCase()) {
+          // The block at that height is missing or replaced while the receipt still points at the old one.
+          return suspect();
         }
         // Re-included in a new block: restart the ladder from there.
         this.seen.set(key, { block, hash: receipt.blockHash, maxStage: "PAID" });
       } else if (prev.maxStage === "REORGED" || prev.block !== block) {
         this.seen.set(key, { block, hash: receipt.blockHash, maxStage: "PAID" });
       }
+      const cur = this.seen.get(key);
+      if (cur) cur.suspect = 0; // a consistent observation clears any suspicion
     } else {
       this.seen.set(key, { block, hash: receipt.blockHash, maxStage: "PAID" });
     }

@@ -1,0 +1,53 @@
+{
+  "escrow": "0xc25d924544cde3541abd5119cf7dd21cf7b68da0",
+  "at": "2026-12-10T12:23:39.080Z",
+  "addresses": {
+    "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+    "relayer": "0xd33cE85Cd95A14438125e5c7dd53eE7Aa92495a4",
+    "keeper": "0xB58b49fD22aDBD6c797d5957025335dd1fCEB1E7",
+    "agent": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD"
+  },
+  "policy": {
+    "keeper": "0xB58b49fD22aDBD6c797d5957025335dd1fCEB1E7",
+    "minHoldSeconds": 10,
+    "settleStage": 3,
+    "instantDeliveryMax": "50000",
+    "maxUnsettledPerPayer": "200000"
+  },
+  "steps": [
+    {
+      "name": "fund relayer 0.4 tQDAY",
+      "txHash": "0xc8aa8b0f0126516c448b6cbe28a98f6ff57419e211ad41a6087e5baaa860f5b2"
+    },
+    {
+      "name": "fund keeper 0.2 tQDAY",
+      "txHash": "0x4bc492ee470f68bf69ce0a5625e4bd8f30fb14562f78ec6ed0545c0d10a43f3a"
+    },
+    {
+      "name": "fund agent 0.3 tUSD8",
+      "txHash": "0x6f81d9d560cf2beedcd978045d7733e6fa3bb025b00878bafe2b217a587ab63a"
+    },
+    {
+      "name": "setPolicyWithSig (gasless, demo merchant)",
+      "txHash": "0x21a1e807384741dfda92f6a526f1d28c04a7e52ea47fd0e2b87871310160c1a0"
+    }
+  ],
+  "balances": {
+    "merchant": {
+      "tQDAY": "0.3975661974",
+      "tUSD8": 4.7
+    },
+    "relayer": {
+      "tQDAY": "0.3998746384",
+      "tUSD8": 0
+    },
+    "keeper": {
+      "tQDAY": "0.2",
+      "tUSD8": 0
+    },
+    "agent": {
+      "tQDAY": "0",
+      "tUSD8": 0.3
+    }
+  }
+}

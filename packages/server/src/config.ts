@@ -29,6 +29,8 @@ const EnvSchema = z.object({
   KEEPER_PRIVATE_KEY: pk.optional(),
   DEMO_MERCHANT_PRIVATE_KEY: pk.optional(),
   AGENT_PRIVATE_KEY: pk.optional(),
+  /** Public: lets processes that do not hold the keeper key (the web app) show which keeper settles. */
+  KEEPER_ADDRESS: addr.optional(),
   DATA_DIR: z.string().default("./data"),
   WEBHOOK_SIGNING_SALT: z.string().min(16, "WEBHOOK_SIGNING_SALT must be at least 16 characters").default("dev-only-salt-change-me-please"),
   TRUSTED_IP_HEADER: z.string().optional(),
@@ -82,7 +84,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   return {
     ...c,
     relayerAddress: who(c.RELAYER_PRIVATE_KEY, "RELAYER_PRIVATE_KEY"),
-    keeperAddress: who(c.KEEPER_PRIVATE_KEY, "KEEPER_PRIVATE_KEY"),
+    keeperAddress: who(c.KEEPER_PRIVATE_KEY, "KEEPER_PRIVATE_KEY") ?? c.KEEPER_ADDRESS,
     demoMerchantAddress: who(c.DEMO_MERCHANT_PRIVATE_KEY, "DEMO_MERCHANT_PRIVATE_KEY"),
     agentAddress: who(c.AGENT_PRIVATE_KEY, "AGENT_PRIVATE_KEY"),
     isRealTestnet,

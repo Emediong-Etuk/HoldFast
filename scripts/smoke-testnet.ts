@@ -113,6 +113,12 @@ try {
     if (r.status !== "success") throw new Error(`${what} reverted: ${hash}`);
     return r;
   };
+  /** Poll a read until it satisfies `ok` (the public RPC pools nodes at different heights), up to ~30 s. */
+  const settle = async <T,>(read: () => Promise<T>, ok: (v: T) => boolean): Promise<T> => {
+    let v = await read();
+    for (let i = 0; i < 10 && !ok(v); i++) (await sleep(3000), (v = await read()));
+    return v;
+  };
   const balanceOf = (a: Address) => pub.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [a] });
   const merchantKey = process.env.DEMO_MERCHANT_PRIVATE_KEY as Hex | undefined;
   const merchantAcct = merchantKey ? privateKeyToAccount(merchantKey) : null;
@@ -126,7 +132,8 @@ try {
   if (has("policy")) {
     if (!merchantAcct) throw new Error("--policy needs DEMO_MERCHANT_PRIVATE_KEY");
     const cur = await pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "policyOf", args: [merchantAcct.address] });
-    const nonce = await pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchantAcct.address] });
+    // The public RPC pools nodes at different heights; a nonce only grows, so take the highest of three reads.
+    const nonce = (await Promise.all([0, 1, 2].map(() => pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchantAcct.address] })))).reduce((a, b) => (b > a ? b : a));
     const p = { keeper: cur.keeper, minHoldSeconds: cur.minHoldSeconds, settleStage: cur.settleStage as 2 | 3, instantDeliveryMax: cur.instantDeliveryMax, maxUnsettledPerPayer: cur.maxUnsettledPerPayer };
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
     const signature = await merchantAcct.signTypedData(policyTypedData(chainId, escrow, merchantAcct.address, p, nonce, deadline));
@@ -135,7 +142,11 @@ try {
       body: JSON.stringify({ merchant: merchantAcct.address, policy: { ...p, instantDeliveryMax: p.instantDeliveryMax.toString(), maxUnsettledPerPayer: p.maxUnsettledPerPayer.toString() }, deadline: deadline.toString(), signature }),
     });
     if (r.status === 202) await mined(r.body.txHash, "setPolicyWithSig");
-    const after = await pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchantAcct.address] });
+    let after = nonce;
+    for (let i = 0; i < 10 && after !== nonce + 1n; i++) {
+      after = await pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchantAcct.address] });
+      if (after !== nonce + 1n) await sleep(3000);
+    }
     step("gasless policy update (merchant signs, relayer pays gas)", r.status === 202 && after === nonce + 1n, { txHash: r.body.txHash, detail: r.body.message ?? `nonce ${nonce} → ${after}` });
     if (r.status === 202) tx("setPolicyWithSig (gasless)", r.body.txHash, "smoke: merchant re-signs its policy");
   }
@@ -159,7 +170,7 @@ try {
       throw new Error("relay failed");
     }
     const r = await mined(pay.body.txHash, "payWithAuthorization");
-    const left = await balanceOf(payer.address);
+    const left = await settle(() => balanceOf(payer.address), (b) => b === 0n);
     step(`${label}: gasless payment mined (Paid, in escrow)`, left === 0n, { txHash: pay.body.txHash, detail: `block ${r.blockNumber}, ${sq.quote.amount} µtUSD8, payer left with ${left}` });
     tx("payWithAuthorization (gasless)", pay.body.txHash, `${label}, order ${pay.body.orderId.slice(0, 10)}…`);
     const o: Order = { kind: "gasless", merchant: pay.body.merchant, orderId: pay.body.orderId, payer: payer.address, amount: sq.quote.amount, payTx: pay.body.txHash };
@@ -230,10 +241,10 @@ try {
     const o: Order = { kind: "approve+pay", merchant: sq.quote.merchant, orderId: sq.quote.orderId, payer: payer.address, amount: sq.quote.amount, payTx: pt };
     orders.push(o);
     if (has("refund")) {
-      const before = await balanceOf(payer.address);
+      const before = await settle(() => balanceOf(payer.address), (b) => b === 0n); // pay took it all
       const rf = await wm.writeContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "refund", args: [o.orderId], type: "legacy", gas: 200_000n });
       await mined(rf, "refund");
-      const after = await balanceOf(payer.address);
+      const after = await settle(() => balanceOf(payer.address), (b) => b - before === o.amount);
       o.refunded = true;
       o.refundTx = rf;
       step("merchant refund returns the exact amount to the payer", after - before === o.amount, { txHash: rf, detail: `+${after - before} µtUSD8` });
@@ -270,7 +281,10 @@ try {
   let sumChain = 0n;
   let sumOurs = 0n;
   for (const o of orders) {
-    const p = await pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [o.merchant, o.orderId] });
+    const p = await settle(
+      () => pub.readContract({ address: escrow, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [o.merchant, o.orderId] }),
+      (x) => x.payer.toLowerCase() === o.payer.toLowerCase(),
+    );
     if (p.payer.toLowerCase() !== o.payer.toLowerCase()) throw new Error(`order ${o.orderId} payer mismatch on chain`);
     sumChain += p.amount;
     sumOurs += o.amount;

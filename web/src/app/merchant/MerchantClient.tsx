@@ -153,7 +153,10 @@ function PolicyEditor({ merchant, current, isOwner, onDone }: { merchant: string
     setErr(null);
     try {
       const policy = { keeper: p.keeper as `0x${string}`, minHoldSeconds: Number(p.minHold), settleStage: Number(p.stage) as 2 | 3, instantDeliveryMax: parseTusd8(p.instant), maxUnsettledPerPayer: parseTusd8(p.cap) };
-      const nonce = await pub.readContract({ address: cfg.escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [signer.address] });
+      // Aevum's public RPC is a pool of nodes at different heights; the nonce only grows, so take the highest read.
+      const reads = await Promise.all([0, 1, 2].map(() => pub.readContract({ address: cfg.escrow, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [signer.address] }).catch(() => -1n)));
+      const nonce = reads.reduce((a, b) => (b > a ? b : a), -1n);
+      if (nonce < 0n) throw new Error("Could not read the policy nonce from Aevum. Try again.");
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 1800);
       const signature = await signer.signTypedData(policyTypedData(cfg.chainId, cfg.escrow, signer.address, policy, nonce, deadline));
       const r = await post<{ txHash: string }>("/api/relay/policy", { merchant: signer.address, policy: { ...policy, instantDeliveryMax: policy.instantDeliveryMax.toString(), maxUnsettledPerPayer: policy.maxUnsettledPerPayer.toString() }, deadline: deadline.toString(), signature });

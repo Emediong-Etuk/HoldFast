@@ -5,13 +5,14 @@
  * Writes evidence/deploy.json and appends the tx to docs/EVIDENCE.md.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createPublicClient, formatEther, http, type Hex } from "viem";
 import { aevumTestnet } from "@aevum-kit/aevum";
 import { commitSha, logTx, ROOT, RPC_URL, writeEvidence } from "./lib/env";
 import { compareRuntime } from "./lib/bytecode";
 
+const TUSD8 = "0x456569838f1d43009A91ebA4263147Afd7233483";
 const ACCOUNT = process.env.DEPLOY_ACCOUNT ?? "holdfast-deployer";
 const PASS = process.env.KEYSTORE_PASSWORD_FILE ?? resolve(ROOT, ".secrets/keystore.pass");
 const pub = createPublicClient({ chain: aevumTestnet, transport: http(RPC_URL) });
@@ -26,17 +27,17 @@ if (bal < 20_000_000_000_000_000n) throw new Error(`Deployer needs at least 0.02
 
 console.log("building + deploying (legacy tx, Shanghai)…");
 execFileSync("forge", ["build"], { cwd: resolve(ROOT, "contracts"), stdio: "inherit" });
-execFileSync(
+// `forge create`, not `forge script`: the public RPC load-balances nodes at different heights, and forge
+// script's state fork asks one node for a block another node reported ("block … not found").
+// `forge create` only estimates gas at "latest" and sends one legacy transaction.
+const createOut = execFileSync(
   "forge",
-  ["script", "script/Deploy.s.sol:Deploy", "--rpc-url", RPC_URL, "--broadcast", "--legacy", "--slow", "--account", ACCOUNT, "--password-file", PASS, "--sender", deployer],
-  { cwd: resolve(ROOT, "contracts"), stdio: "inherit" },
-);
-const run = JSON.parse(readFileSync(resolve(ROOT, "contracts/broadcast/Deploy.s.sol/44005/run-latest.json"), "utf8")) as {
-  transactions: Array<{ hash: Hex; contractName: string; contractAddress: Hex; transactionType: string }>;
-};
-const tx = run.transactions.find((t) => t.contractName === "HoldfastEscrow" && t.transactionType === "CREATE");
-if (!tx) throw new Error("No HoldfastEscrow CREATE in the broadcast file.");
-const receipt = await pub.waitForTransactionReceipt({ hash: tx.hash });
+  ["create", "src/HoldfastEscrow.sol:HoldfastEscrow", "--rpc-url", RPC_URL, "--broadcast", "--legacy", "--account", ACCOUNT, "--password-file", PASS, "--json", "--constructor-args", TUSD8],
+  { cwd: resolve(ROOT, "contracts") },
+).toString();
+const created = JSON.parse(createOut.slice(createOut.indexOf("{"))) as { deployer: Hex; deployedTo: Hex; transactionHash: Hex };
+const tx = { hash: created.transactionHash };
+const receipt = await pub.waitForTransactionReceipt({ hash: tx.hash, timeout: 180_000 });
 if (receipt.status !== "success") throw new Error(`Deploy tx reverted: ${tx.hash}`);
 const escrow = receipt.contractAddress!;
 const code = (await pub.getCode({ address: escrow }))!;

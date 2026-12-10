@@ -1,0 +1,115 @@
+{
+  "base": "http://localhost:3400",
+  "commit": "2cf092200331cd721f18989fb5b74c4dec71c6bf",
+  "at": "2026-12-10T12:24:22.444Z",
+  "ok": false,
+  "durationSec": 117,
+  "options": {
+    "product": "pulse",
+    "payments": 10,
+    "agentCalls": 20,
+    "approvePay": true,
+    "refund": true,
+    "policy": true,
+    "waitSettle": false
+  },
+  "steps": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "chain 44005, escrow 0xC25D924544cDE3541aBD5119Cf7DD21cF7B68da0, all-ok true",
+      "at": "2026-12-10T12:24:23.382Z",
+      "ms": 938
+    },
+    {
+      "name": "deployed bytecode equals this commit's build",
+      "ok": true,
+      "detail": "identical (immutables masked)",
+      "at": "2026-12-10T12:24:25.076Z",
+      "ms": 2632
+    },
+    {
+      "name": "gasless policy update (merchant signs, relayer pays gas)",
+      "ok": false,
+      "detail": "The policy signature is not the merchant's.",
+      "at": "2026-12-10T12:24:26.398Z",
+      "ms": 3954
+    },
+    {
+      "name": "drip tUSD8 to a fresh burner",
+      "ok": true,
+      "txHash": "0xb60de08e9f53396d6320a6b772062afeb0f184c50c70c4817150fbf0b8f0c65f",
+      "at": "2026-12-10T12:24:28.397Z",
+      "ms": 5953
+    },
+    {
+      "name": "payment 1 (drip burner): gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974",
+      "detail": "block 5350415, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:24:45.872Z",
+      "ms": 23428
+    },
+    {
+      "name": "receipt shows the payment",
+      "ok": true,
+      "detail": "stage BATCHED",
+      "at": "2026-12-10T12:24:47.727Z",
+      "ms": 25283
+    },
+    {
+      "name": "not Settled before Verified",
+      "ok": true,
+      "detail": "BATCHED",
+      "at": "2026-12-10T12:24:47.727Z",
+      "ms": 25283
+    },
+    {
+      "name": "delivery follows policy (pulse)",
+      "ok": true,
+      "detail": "200 instant at PAID",
+      "at": "2026-12-10T12:24:50.285Z",
+      "ms": 27841
+    },
+    {
+      "name": "payment 2: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x012a3ba517040f51753b842d422dd56135698696abf5f1c21ca3e97a520bd043",
+      "detail": "block 5350433, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:26:05.217Z",
+      "ms": 102773
+    },
+    {
+      "name": "payment 3: gasless payWithAuthorization relayed",
+      "ok": false,
+      "detail": "Not enough tUSD8 in the paying wallet.",
+      "at": "2026-12-10T12:26:19.643Z",
+      "ms": 117199
+    },
+    {
+      "name": "error",
+      "ok": false,
+      "detail": "relay failed",
+      "at": "2026-12-10T12:26:19.643Z",
+      "ms": 117199
+    }
+  ],
+  "orders": [
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x5f196f413ce86dc2e141cea401de49fef2839df6d0f0da0e8a9a5afb928285c5",
+      "payer": "0xDc3f15E234445b29Bdad447a8d48231eFe1B0816",
+      "amount": "10000",
+      "payTx": "0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xb4c4591eb1d2682b92a3217328152ea28d5e916d1d0c6c6e0229bf7614b95ace",
+      "payer": "0x4f2d8eA969022F15e1B2198cB8588225b6A9eCEd",
+      "amount": "10000",
+      "payTx": "0x012a3ba517040f51753b842d422dd56135698696abf5f1c21ca3e97a520bd043"
+    }
+  ]
+}

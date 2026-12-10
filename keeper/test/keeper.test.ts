@@ -174,6 +174,10 @@ describe("keeper", () => {
     await rpc("anvil_mine", ["0x3"]);
     const p0 = await d.pub.readContract({ address: d.escrow, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [sq.quote.merchant, sq.quote.orderId] });
     expect(p0.state).toBe(0);
+    // First look after the rollback: one observation is not proof (Aevum's RPC pool has lagging nodes).
+    const r0 = await runPass(c, cl, db);
+    expect(r0.resubmitted.map((x) => x.orderId)).not.toContain(sq.quote.orderId);
+    // Second consecutive observation confirms the reorg.
     const r1 = await runPass(c, cl, db);
     expect(r1.errors).toEqual([]);
     // indexer saw the Paid vanish; watchtower re-submitted the same signed authorization
@@ -215,6 +219,7 @@ describe("keeper", () => {
     void artifact;
     const h = await w.writeContract({ address: d.token, abi: cancelAbi, functionName: "cancelAuthorization", args: [buyer.address, nonce, Number(v), r, s], type: "legacy" });
     await d.pub.waitForTransactionReceipt({ hash: h });
+    await runPass(c, cl, db); // first observation: held, not yet a confirmed reorg
     const res = await runPass(c, cl, db);
     expect(res.resubmitted.map((x) => x.orderId)).not.toContain(sq.quote.orderId);
     const row = db.$client.prepare("SELECT status FROM authorizations WHERE order_id = ?").get(sq.quote.orderId) as { status: string };

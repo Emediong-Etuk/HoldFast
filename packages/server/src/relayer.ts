@@ -28,7 +28,7 @@ import { HoldfastError, explainRevert } from "./errors";
 import { minAuthWindowSec } from "./stats";
 import { keeperAction, type DB } from "./db";
 import { log } from "./log";
-import { withNonce } from "./sender";
+import { withNonce, maxRead, simulateFresh } from "./sender";
 
 export interface RelayContext {
   ipHash: string;
@@ -121,7 +121,7 @@ export async function relayPay(
     const args = [q, sq.merchantSig, auth.from, auth.validAfter, auth.validBefore, Number(v ?? 27n), r, s] as const;
     // 7. simulate, then send (legacy)
     try {
-      await cl.pub.simulateContract({ account: cl.relayer.account, address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "payWithAuthorization", args });
+      await simulateFresh(() => cl.pub.simulateContract({ account: cl.relayer!.account, address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "payWithAuthorization", args }));
     } catch (e) {
       throw explainRevert(e);
     }
@@ -157,13 +157,13 @@ export async function relayPolicy(
   if (!hit(db, `policy:merchant:${merchant.toLowerCase()}`, 3600, 20, now)) throw new HoldfastError("rate_limited", "Too many policy updates for this merchant this hour.", 429);
   if (deadline < BigInt(Math.floor(now / 1000))) throw new HoldfastError("policy_sig_expired", "The policy signature expired.", 409, "Sign again.");
   if (deadline > BigInt(Math.floor(now / 1000) + 3600)) throw new HoldfastError("deadline_too_far", "Policy signatures may be valid for at most 1 hour.", 400);
-  const nonce = await cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchant] });
+  const nonce = await maxRead(() => cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "policyNonce", args: [merchant] }));
   const ok = await verifyTypedData({ address: merchant, ...policyTypedData(c.CHAIN_ID, c.ESCROW_ADDRESS, merchant, policy, nonce, deadline), signature: sig }).catch(() => false);
   // EIP-1271 merchants: fall back to the chain check during simulation.
   if (!dailyAdd(db, "relayer.tx", 1n, BigInt(c.RELAYER_DAILY_TX_LIMIT), now)) throw new HoldfastError("daily_cap", "The relayer reached today's transaction cap.", 503);
   const args = [merchant, { ...policy, minHoldSeconds: policy.minHoldSeconds, settleStage: policy.settleStage }, deadline, sig] as const;
   try {
-    await cl.pub.simulateContract({ account: cl.relayer.account, address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "setPolicyWithSig", args });
+    await simulateFresh(() => cl.pub.simulateContract({ account: cl.relayer!.account, address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "setPolicyWithSig", args }));
   } catch (e) {
     throw ok ? explainRevert(e) : new HoldfastError("bad_policy_signature", "The policy signature is not the merchant's.", 400, "Sign again with the merchant wallet.");
   }
