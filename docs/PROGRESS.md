@@ -16,5 +16,5 @@ Updated after each phase. Evidence links point at files in this repository.
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).
-- **Render (free plan)** is live at https://holdfast-bny6.onrender.com. It needs a free uptime monitor on `/api/health` to keep the keeper awake.
+- **Render (free plan)** is live at https://holdfast-bny6.onrender.com. A free uptime monitor requests `/api/health` every 5 minutes so the service and keeper stay awake (set up 2026-12-10).
 - **Videos** need a voiceover: footage from `pnpm record:demo`, recipe in `docs/VIDEO_SCRIPTS.md`.
