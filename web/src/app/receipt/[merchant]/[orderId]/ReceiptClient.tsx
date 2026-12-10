@@ -11,6 +11,18 @@ import { useOrder } from "@/lib/client/hooks";
 import { dur, short, tusd8 } from "@/lib/format";
 import { STAGE_META, type LadderStage } from "@/lib/stages";
 
+/** The relayer's record of the signed authorization. "submitted" means the watchtower holds it until Verified. */
+const RELAY_LABEL: Record<string, string> = {
+  inflight: "being sent",
+  submitted: "sent · watchtower holds the signed payment until Verified",
+  resubmitted: "re-sent after a rollback · watched until Verified",
+  final: "final (verified) · watch ended",
+  paid: "paid by another transaction",
+  expired: "authorization expired unpaid",
+  cancelled: "cancelled by the payer before relay",
+  failed: "relay failed",
+};
+
 export function ReceiptClient({ merchant, orderId }: { merchant: string; orderId: string }) {
   const { data: o, error, isLoading } = useOrder(merchant, orderId);
   const wallet = useWalletSigner();
@@ -88,7 +100,7 @@ export function ReceiptClient({ merchant, orderId }: { merchant: string; orderId
                 {o.relay && (
                   <>
                     <dt className="text-muted">Relay</dt>
-                    <dd className="font-mono text-xs">{o.relay.status}{o.relay.resubmits ? ` · re-submitted ${o.relay.resubmits}×` : ""}</dd>
+                    <dd className="text-xs">{RELAY_LABEL[o.relay.status] ?? o.relay.status}{o.relay.resubmits ? ` · re-submitted ${o.relay.resubmits}×` : ""}</dd>
                   </>
                 )}
               </dl>

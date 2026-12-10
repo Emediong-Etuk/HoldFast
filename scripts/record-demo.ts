@@ -83,7 +83,9 @@ const SHOTS: Record<string, Shot> = {
       const r = await buy(p, null, /Sign & pay 0\.01/);
       if (r) await p.goto(`${BASE}${r}`);
     }
-    await pause(p, 12_000);
+    // Hold on the receipt until it shows Settled (up to 2 min; on testnet that can take hours, so it stops waiting).
+    await p.getByText("SETTLED", { exact: true }).first().waitFor({ timeout: 120_000 }).catch(() => null);
+    await pause(p, 4000);
   },
   async monitor(p) {
     await p.goto(`${BASE}/monitor`);

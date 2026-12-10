@@ -1,3 +1,5 @@
+> **Archived copy** of the Aevum Starter Kit README (MIT, PQA Labs), which Holdfast is based on. Its links point to the original kit; Holdfast's own README is [../README.md](../README.md).
+
 # Aevum Starter Kit
 
 Everything you need to build and demo a stablecoin app on **QDay Aevum testnet** (chain `44005`):
@@ -81,7 +83,7 @@ Want an empty chain instead of a fork? `make anvil` + `make deploy-local` deploy
 | tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483), 6 decimals, USDC-style (EIP-2612 `permit`, EIP-3009 signed transfers), EIP-712 domain `name: "tUSD8"`, `version: "2"` |
 | Multicall3 | `0xcA11bde05977b3631167028862bE2a173976CA11` |
 
-All of this is in [`packages/aevum/src/chain.ts`](packages/aevum/src/chain.ts) and [`contracts.ts`](packages/aevum/src/contracts.ts).
+All of this is in [`packages/aevum/src/chain.ts`](https://github.com/qday-io/aevum-starter-kit/blob/main/packages/aevum/src/chain.ts) and [`contracts.ts`](https://github.com/qday-io/aevum-starter-kit/blob/main/packages/aevum/src/contracts.ts).
 
 ---
 
@@ -174,9 +176,9 @@ Design choices you can reuse:
 
 - The signed `nonce` must equal `Checkout.authorizationNonce(orderId)`. That binds the signature to one order, so a relayer can't reuse it to mark a different order as paid.
 - `receiveWithAuthorization` (not `transferWithAuthorization`) means only the Checkout can pull the funds, so nobody can front-run the signature into a plain transfer.
-- The contract doesn't know prices. Your app decides what an order costs (`priceOf` in [`web/src/lib/order.ts`](web/src/lib/order.ts)) and checks `paymentOf(orderId)` **and its amount** before delivering.
+- The contract doesn't know prices. Your app decides what an order costs (`priceOf` in [`web/src/lib/order.ts`](https://github.com/qday-io/aevum-starter-kit/blob/main/web/src/lib/order.ts)) and checks `paymentOf(orderId)` **and its amount** before delivering.
 
-The web relayer ([`web/src/app/api/relay/route.ts`](web/src/app/api/relay/route.ts)) pays gas for anyone who calls it, so it has rails. Keep them if you build on it:
+The web relayer ([`web/src/app/api/relay/route.ts`](https://github.com/qday-io/aevum-starter-kit/blob/main/web/src/app/api/relay/route.ts)) pays gas for anyone who calls it, so it has rails. Keep them if you build on it:
 
 - It only calls `payWithAuthorization` on your Checkout, never anything else.
 - It only relays the price your app set for that order. Otherwise anyone could burn your gas with 0.000001 tUSD8 payments.
@@ -192,11 +194,11 @@ Known limits of this example contract, worth fixing in yours:
 
 Code to read, in order:
 
-1. [`contracts/src/Checkout.sol`](contracts/src/Checkout.sol)
-2. [`contracts/test/Checkout.t.sol`](contracts/test/Checkout.t.sol): every rule above as a test
-3. [`contracts/test/fork/AevumFork.t.sol`](contracts/test/fork/AevumFork.t.sol): the same flows against the real tUSD8
-4. [`examples/src/pay-gasless.ts`](examples/src/pay-gasless.ts): sign + relay in about 40 lines
-5. [`web/src/app/checkout/page.tsx`](web/src/app/checkout/page.tsx): both modes in the UI
+1. [`contracts/src/Checkout.sol`](https://github.com/qday-io/aevum-starter-kit/blob/main/contracts/src/Checkout.sol)
+2. [`contracts/test/Checkout.t.sol`](https://github.com/qday-io/aevum-starter-kit/blob/main/contracts/test/Checkout.t.sol): every rule above as a test
+3. [`contracts/test/fork/AevumFork.t.sol`](https://github.com/qday-io/aevum-starter-kit/blob/main/contracts/test/fork/AevumFork.t.sol): the same flows against the real tUSD8
+4. [`examples/src/pay-gasless.ts`](https://github.com/qday-io/aevum-starter-kit/blob/main/examples/src/pay-gasless.ts): sign + relay in about 40 lines
+5. [`web/src/app/checkout/page.tsx`](https://github.com/qday-io/aevum-starter-kit/blob/main/web/src/app/checkout/page.tsx): both modes in the UI
 
 ---
 
@@ -204,7 +206,7 @@ Code to read, in order:
 
 | | What happens | What to do |
 |---|---|---|
-| **Shanghai EVM** | Cancun opcodes (`MCOPY`, `TSTORE`/`TLOAD`, blob ops) don't exist. Code compiled for Cancun deploys fine, then reverts with `invalid opcode`. | Keep `evm_version = "shanghai"` in `foundry.toml` (already set). `make build` runs [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) to catch it. Don't use OpenZeppelin's `*Transient` contracts. |
+| **Shanghai EVM** | Cancun opcodes (`MCOPY`, `TSTORE`/`TLOAD`, blob ops) don't exist. Code compiled for Cancun deploys fine, then reverts with `invalid opcode`. | Keep `evm_version = "shanghai"` in `foundry.toml` (already set). `make build` runs [`tools/check-shanghai.mjs`](https://github.com/qday-io/aevum-starter-kit/blob/main/tools/check-shanghai.mjs) to catch it. Don't use OpenZeppelin's `*Transient` contracts. |
 | **anvil hides it** | A plain `anvil --fork-url` runs Cancun, so bad bytecode passes local tests. | Always add `--hardfork shanghai` (the Makefile does). |
 | **1,000-block log limit** | `eth_getLogs` over more than 1,000 blocks fails. | Use `getLogsChunked` from `@aevum-kit/aevum`. Store your deploy block and start from there. |
 | **No WebSocket RPC** | `watchContractEvent` over WS won't connect. | Poll over HTTPS (viem's default for `http()` transports). |
@@ -283,7 +285,7 @@ The organizers confirmed that boilerplate, scaffolding and templates are allowed
 - If you start from this kit, keep its `LICENSE` file (or its copyright notice) and say so in your README, for example: "Based on Aevum Starter Kit (MIT, PQA Labs)".
 - Keep the original copyright and license headers in any file you copy from another project.
 - Put a short comment above any code snippet you borrow, naming the source repo, author and license.
-- List your third-party dependencies and their licenses in your README or a `NOTICE` file. [NOTICE.md](NOTICE.md) shows one way to do it.
+- List your third-party dependencies and their licenses in your README or a `NOTICE` file. [NOTICE.md](https://github.com/qday-io/aevum-starter-kit/blob/main/NOTICE.md) shows one way to do it.
 - If you copy a whole directory or library, keep its original `LICENSE` file in that folder.
 
 ---
@@ -306,4 +308,4 @@ The organizers confirmed that boilerplate, scaffolding and templates are allowed
 
 ---
 
-MIT licensed, © 2026 PQA Labs. See [LICENSE](LICENSE). Third-party licenses are listed in [NOTICE.md](NOTICE.md).
+MIT licensed, © 2026 PQA Labs. See [LICENSE](https://github.com/qday-io/aevum-starter-kit/blob/main/LICENSE). Third-party licenses are listed in [NOTICE.md](https://github.com/qday-io/aevum-starter-kit/blob/main/NOTICE.md).

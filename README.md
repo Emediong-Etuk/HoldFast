@@ -4,8 +4,9 @@
 
 > On QDay Aevum a tUSD8 payment shows "Paid" after one block of about 1.0 second. QDay's own consensus docs say it can still be reorganized until M-of-N validators verify its batch. We measured that gap at **about 4,900 blocks: about 83 minutes, p95 about 97 minutes** ([evidence/lag-2026-12-09T19-50-21-977Z.json](evidence/lag-2026-12-09T19-50-21-977Z.json): 719 samples over 120 min). QDay's Payment Protocol says merchants get funds only after that verification. Yet the official starter kit sends tUSD8 straight to the merchant in the first block, and the explorer shows only "Success".
 
-<!-- The ladder GIF is recorded by scripts/record-demo.ts (shot "ladder") and saved as docs/media/ladder.gif. -->
-![The finality ladder: Paid → In batch → Virtualized → Verified → Settled](docs/media/ladder.gif)
+![The finality ladder: a no-wallet purchase climbs Paid → Batched → Posted → Verified → Settled](docs/media/ladder.gif)
+
+*The ladder, recorded on the local stack (`pnpm dev:all`), where AevumSim compresses Aevum's ~83-minute verification into seconds. On testnet the same receipt climbs at Aevum's pace. Record it again with `pnpm record:demo --shots ladder`.*
 
 Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 
