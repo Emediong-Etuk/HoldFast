@@ -30,3 +30,4 @@ web/test-results/
 web/playwright-report/
 evidence/vitest-results.json
 recordings/
+keeper/dist/

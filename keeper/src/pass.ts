@@ -23,6 +23,7 @@ import {
   kvGet,
   kvSet,
   log,
+  maxRead,
   saveSample,
   withNonce,
   updateStages,
@@ -142,16 +143,18 @@ export async function runPass(c: Config, cl: Clients, db: DB, o: PassOptions = {
     errors.push(`webhooks: ${(e as Error).message}`);
   }
 
-  // 6. heartbeat
-  let balance = "0";
-  if (cl.keeper) {
+  // 6. heartbeat. The balance is read for the configured keeper address even when this process holds no key;
+  // null (never a made-up 0) when there is no address or the read failed.
+  const keeperAddr = cl.keeper?.account.address ?? c.keeperAddress ?? null;
+  let balance: string | null = null;
+  if (keeperAddr) {
     try {
-      balance = (await cl.pub.getBalance({ address: cl.keeper.account.address })).toString();
+      balance = (await maxRead(() => cl.pub.getBalance({ address: keeperAddr }))).toString();
     } catch {
-      /* keep 0 */
+      /* stays null */
     }
   }
-  kvSet(db, "keeper.heartbeat", JSON.stringify({ at: now(), head: res.head, consolidated: res.consolidated, keeper: cl.keeper?.account.address ?? null, balanceWei: balance, errors: errors.length }));
+  kvSet(db, "keeper.heartbeat", JSON.stringify({ at: now(), head: res.head, consolidated: res.consolidated, keeper: keeperAddr, balanceWei: balance, errors: errors.length }));
   if (errors.length) log.warn({ errors }, "keeper pass had errors");
   return res;
 }
