@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SoftZone } from "@/components/SoftZone";
 import { LiveNumbers } from "@/components/LiveNumbers";
-import { VideoSlot } from "@/components/VideoSlot";
+import { PITCH_VIDEO, VideoSlot } from "@/components/VideoSlot";
 import { AddrLink, TxLink } from "@/components/bits";
 import { deployEvidence, lagSummary, testSummary } from "@/lib/evidence";
 import { publicConfig } from "@/lib/publicConfig";
@@ -135,7 +135,7 @@ export default function Home() {
             ))}
           </ol>
         </div>
-        <VideoSlot src="/media/demo.mp4" title="Two-minute demo" />
+        <VideoSlot {...PITCH_VIDEO} />
       </section>
 
       <section className="shell mt-20">

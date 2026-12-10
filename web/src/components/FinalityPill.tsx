@@ -18,8 +18,8 @@ export function FinalityPill() {
         <span className="size-1.5 animate-pulse-soft rounded-full bg-soft" aria-hidden />
         <span className="text-soft-2">soft {data ? `${n(data.lagBlocks)} blk · ${dur(data.lagSeconds)}` : "…"}</span>
       </span>
-      <span className="text-ink-500">|</span>
-      <span className="inline-flex items-center gap-1.5">
+      <span className="hidden text-ink-500 xl:inline">|</span>
+      <span className="hidden items-center gap-1.5 xl:inline-flex">
         <span className="size-1.5 rounded-full bg-final" aria-hidden />
         <span className="text-final-2">verified #{data ? n(data.consolidatedBlock) : "…"}</span>
       </span>

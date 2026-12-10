@@ -1,309 +1,323 @@
-# Aevum Starter Kit
+# Holdfast
 
-Everything you need to build and demo a stablecoin app on **QDay Aevum testnet** (chain `44005`):
+**Honest "Paid" for tUSD8 on QDay Aevum.** A payment lands in a non-custodial escrow in the first block (**Paid**, about 1 s). The escrow releases it to the merchant (**Settled**) only after QDay's M-of-N validators verify the batch that holds it. Merchants and AI-agent sellers publish a delivery policy on-chain: small amounts can deliver instantly within an exposure cap, and everything else delivers at Settled.
 
-- **Contracts (Foundry):** `Checkout.sol`, a minimal pay-per-order contract with two payment modes, plus tests that run against the real tUSD8 on a local fork.
-- **Web app (Next.js):** a setup checker, a checkout with standard and gasless payments, on-chain receipts and an activity feed. Connect with MetaMask, Rabby, any browser wallet, or WalletConnect.
-- **TypeScript examples:** sign and relay a gasless payment, read events past the 1,000-block log limit, and check a wallet's setup.
-- **`@aevum-kit/aevum`:** chain config, ABIs and helpers shared by all of the above. Import it in your own code.
+> On QDay Aevum a tUSD8 payment shows "Paid" after one block of about 1.0 second. QDay's own consensus docs say it can still be reorganized until M-of-N validators verify its batch. We measured that gap at **about 4,900 blocks: about 83 minutes, p95 about 97 minutes** ([evidence/lag-2026-12-09T19-50-21-977Z.json](evidence/lag-2026-12-09T19-50-21-977Z.json): 719 samples over 120 min). QDay's Payment Protocol says merchants get funds only after that verification. Yet the official starter kit sends tUSD8 straight to the merchant in the first block, and the explorer shows only "Success".
 
-Fork it, rename `Checkout` into whatever you're building (an invoice, a ticket, payroll, a pledge), and keep the plumbing.
+<!-- The ladder GIF is recorded by scripts/record-demo.ts (shot "ladder") and saved as docs/media/ladder.gif. -->
+![The finality ladder: Paid → In batch → Virtualized → Verified → Settled](docs/media/ladder.gif)
 
-> **Judging counts activity on Aevum.** Contracts, payments and transfers must happen on Aevum testnet. Settling only on another chain (for example x402 on Base) doesn't count.
+Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 
 ---
 
-## Contents
-
-- [Quickstart (5 minutes, no funds needed)](#quickstart-5-minutes-no-funds-needed)
-- [Network details](#network-details)
-- [Get test tokens](#get-test-tokens)
-- [Deploy to Aevum testnet](#deploy-to-aevum-testnet)
-- [Deploy the web app to Vercel](#deploy-the-web-app-to-vercel)
-- [How the checkout works](#how-the-checkout-works)
-- [Things that differ from Ethereum](#things-that-differ-from-ethereum)
-- [Project layout](#project-layout)
-- [Commands](#commands)
-- [Submitting your project](#submitting-your-project)
-- [FAQ](#faq)
-
----
-
-## Quickstart (5 minutes, no funds needed)
-
-You need [Node 22+](https://nodejs.org), [pnpm](https://pnpm.io/installation) and [Foundry](https://book.getfoundry.sh/getting-started/installation) (`foundryup`).
-
-```bash
-git clone --recursive https://github.com/qday-io/aevum-starter-kit.git
-cd aevum-starter-kit
-make install          # Solidity libs + JS packages
-make check            # build, Shanghai opcode check, unit tests, fork tests
-```
-
-Run the whole app against a **local copy of Aevum**, with the real tUSD8 and free test balances:
-
-```bash
-# terminal 1: local copy of Aevum testnet on 127.0.0.1:8555 (chain 440050)
-make fork
-
-# terminal 2: deploy Checkout and give yourself test money
-make deploy-fork                      # prints the Checkout address
-make deal TO=<your wallet address>    # 100 tUSD8 + 10 tQDAY, on the fork only
-
-cp web/.env.example web/.env.local
-#   NEXT_PUBLIC_NETWORKS=fork,aevum
-#   NEXT_PUBLIC_CHECKOUT_FORK=<address from deploy-fork>
-#   RELAYER_PRIVATE_KEY=<a test key, see below>   (optional: enables gasless mode)
-make dev                              # http://localhost:3000
-```
-
-Use the **Local fork / Aevum testnet** switcher in the app's header. The first time you pick the fork, your wallet offers to add "Aevum fork (local)" as a new network; after that, switching is one click and your real testnet network stays untouched.
-
-**Why the fork has its own chain ID (440050):** it copies Aevum's state (accounts, balances, tUSD8) but anything you sign there, such as an EIP-3009 authorization or a permit, can't be replayed on the real testnet, and wallets never mix the two up. `make deploy-fork` also deploys from a random address nobody has the key to, so its contract addresses can't be claimed on the real testnet.
-
-For a local relayer, any of anvil's [default test accounts](https://book.getfoundry.sh/anvil/#getting-started) works. Those keys are public, so the relayer refuses them on any chain but `make fork` and `make anvil`. When you add `aevum`, put a fresh test wallet's key in `RELAYER_PRIVATE_KEY` instead.
-
-Want an empty chain instead of a fork? `make anvil` + `make deploy-local` deploys a `MockUSD8` (same decimals, EIP-712 domain and EIP-3009 functions as tUSD8) that anyone can mint with `make mint`.
-
----
-
-## Network details
+## 1. Live site, videos and tour
 
 | | |
-|---|---|
-| Network | QDay Aevum Testnet |
-| Chain ID | `44005` |
-| RPC | `https://rpc-test.qday.info` (HTTPS only, no WebSocket) |
-| Explorer | https://explorer-test.qday.info |
-| Gas token | tQDAY (18 decimals) |
-| Gas price | about 1 gwei. 1 tQDAY covers hundreds of contract calls. |
-| EVM version | **Shanghai** |
-| tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483), 6 decimals, USDC-style (EIP-2612 `permit`, EIP-3009 signed transfers), EIP-712 domain `name: "tUSD8"`, `version: "2"` |
-| Multicall3 | `0xcA11bde05977b3631167028862bE2a173976CA11` |
+| --- | --- |
+| Live site | *Set at Railway deploy:* `https://<your-service>.up.railway.app` (see [Deployment](#deployment)) |
+| Pitch video (≤ 3:00) | `web/public/videos/pitch.mp4`, also on `/proof` · script: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md) |
+| Technical walkthrough (≤ 3:00) | `web/public/videos/tech.mp4`, also on `/proof` |
+| Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
+| Escrow on Aevum testnet | [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0) |
+| Every transaction we sent | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 
-All of this is in [`packages/aevum/src/chain.ts`](packages/aevum/src/chain.ts) and [`contracts.ts`](packages/aevum/src/contracts.ts).
+## 2. Why this only makes sense on Aevum
 
----
+- **Aevum has two kinds of "done".** QDay's [Consensus & Settlement](https://github.com/qday-io/qday-wiki/blob/main/knowledge/technical/05-protocol/02-consensus-settlement/index.md) docs say a transaction gets soft confirmation when it is included, and that "reorganizations can occur until a batch is finalized" by M-of-N validators. Holdfast reads that boundary from Aevum's own `zkevm_*` RPC methods and keeps funds escrowed until it passes.
+- **QDay specified this flow but has not shipped it.** The [Payment Protocol](https://github.com/qday-io/qday-wiki/blob/main/knowledge/technical/05-protocol/07-payment-protocol/index.md) design gates settlement on L2 batch finality and names the states Created → Pending → Paid → Settled → Expired / Cancelled. Holdfast implements it today with the same state names.
+- **tUSD8 supports gasless payment.** It implements EIP-3009 `receiveWithAuthorization`, so a buyer with no tQDAY signs once and our relayer pays the gas. The kit FAQ says there is no ERC-4337 bundler for this challenge, so [Payment Development](https://github.com/qday-io/qday-wiki/blob/main/knowledge/technical/04-developer-guide/10-payment-development/index.md) EIP-3009 is the gasless route.
 
-## Get test tokens
+## 3. How it works
 
-- **Discord faucet (for Builder Challenge participants):** join the [QDay Discord](https://discord.gg/bYPhjmrSfK), react ✅ in `#verify`, then run `/faucet <your address>`. You get **1 tQDAY + 5 tUSD8**, once per Discord account and once per address. No Ethereum mainnet balance needed.
-- **Web faucet:** https://faucet.qday.info. Check the page for its rules.
-- **Local fork:** `make deal TO=<address>` for unlimited test balances. Nothing leaves your machine.
+```mermaid
+flowchart LR
+  buyer[Buyer: burner or wallet] -- EIP-3009 signature --> web
+  agent[Agent CLI] -- 402 / X-PAYMENT --> web
+  merchant[Merchant] -- signed quote + policy --> web
+  web[Web app: quotes, relayer, 402 rail, delivery] -- payWithAuthorization --> escrow[(HoldfastEscrow)]
+  keeper[Keeper: indexer, settler, watchtower, webhooks] -- settleMany verifiedBatch --> escrow
+  keeper -- zkevm_* finality --> rpc[Aevum RPC 44005]
+  web -- reads --> rpc
+  keeper -- signed webhooks --> merchant
+  web --- db[(SQLite)]
+  keeper --- db
+```
 
-1 tQDAY is plenty for development: deploying `Checkout` costs well under 0.01 tQDAY.
+```mermaid
+stateDiagram-v2
+  [*] --> Created: merchant signs quote (off-chain)
+  Created --> Cancelled: cancelQuote
+  Created --> Expired: validUntil passes
+  Created --> Paid: pay / payWithAuthorization (funds in escrow)
+  Paid --> Settled: settle by policy keeper or merchant after batch Verified,\nor by anyone 24 h after payment
+  Paid --> Refunded: merchant refunds before settle
+  Settled --> [*]
+  Refunded --> [*]
+```
 
----
+Off-chain, Holdfast tracks a payment through a ladder: **Paid → In batch → Virtualized → Verified → Settled**. It never shows a stage before the RPC proves it, and it never rounds a stage up.
 
-## Deploy to Aevum testnet
+**Gasless pay**
 
-Keep your deployer key out of files and shell history. Foundry's encrypted keystore asks for the key once and a password each time:
+```mermaid
+sequenceDiagram
+  participant B as Buyer (browser burner or wallet)
+  participant W as Web / relayer
+  participant E as HoldfastEscrow
+  participant T as tUSD8
+  B->>W: GET quote (merchant-signed EIP-712)
+  B->>B: sign receiveWithAuthorization(to=escrow, value=amount, nonce=keccak(escrow, merchant, orderId))
+  B->>W: POST /api/relay/pay {quote, auth}
+  W->>W: checks: chain, quote sig, exact amount, window, cap, eth_call
+  W->>E: payWithAuthorization (legacy tx, relayer pays gas)
+  E->>T: receiveWithAuthorization
+  E-->>W: Paid(merchant, orderId, payer, amount, releaseAfter)
+  W-->>B: tx hash → /receipt shows the ladder
+```
+
+**Settle**
+
+```mermaid
+sequenceDiagram
+  participant K as Keeper
+  participant R as Aevum RPC
+  participant E as HoldfastEscrow
+  loop every 5 s
+    K->>R: eth_getLogs (≤1,000 blocks) Paid/Settled/Refunded
+    K->>R: zkevm_batchNumberByBlockNumber, zkevm_verifiedBatchNumber,<br/>zkevm_isBlockConsolidated, zkevm_consolidatedBlockNumber
+    K->>K: stage ≥ policy.settleStage and now ≥ releaseAfter?
+    K->>E: settleMany(merchant, orderIds, verifiedBatch)
+    E-->>K: Settled(…, verifiedBatch) and tUSD8 released to the merchant
+  end
+```
+
+**Rollback re-submission (watchtower)**
+
+```mermaid
+sequenceDiagram
+  participant K as Keeper watchtower
+  participant R as Aevum RPC
+  participant E as HoldfastEscrow
+  K->>R: receipt for the Paid tx?
+  R-->>K: missing, or the block at that height was replaced (confirmed twice, head past the paid block)
+  K->>K: stage = REORGED (a lagging node only holds the stage)
+  K->>E: payWithAuthorization with the payer's original signed authorization
+  Note over E: same per-order nonce, so it can land at most once
+  E-->>K: Paid again → ladder restarts → settled exactly once
+```
+
+**Agent 402 flow**
+
+```mermaid
+sequenceDiagram
+  participant A as Agent CLI
+  participant S as Seller API (/api/agent/data/:topic)
+  participant E as HoldfastEscrow
+  A->>S: GET
+  S-->>A: 402 {scheme: holdfast-exact, network: aevum-testnet, quote, policy}
+  A->>A: check pins (chain, token, escrow) and budget; sign EIP-3009
+  A->>S: GET with X-PAYMENT
+  S->>E: payWithAuthorization
+  alt amount ≤ instantDeliveryMax and payer under the cap
+    S-->>A: 200 data (served at Paid) + deliverSignature
+  else
+    S-->>A: 202 held until Settled → poll → 200 after Verified + settle
+  end
+```
+
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## 4. Try it in 5 minutes
+
+**a. No setup.** Open the live site and click **Try a payment, no wallet**. Your browser makes a burner key and keeps it in `sessionStorage`; it never reaches our server. The demo merchant drips 0.01–0.50 tUSD8 to it, and you buy a chain-pulse report (instant delivery) or the pro dataset (delivered at Settled).
+
+**b. Check our deployment against testnet, with no keys:**
 
 ```bash
-cast wallet import aevum-deployer --interactive   # paste the key of a TEST wallet
-cast wallet address --account aevum-deployer      # fund this address from the faucet
-
-make deploy-aevum ACCOUNT=aevum-deployer          # uses real tUSD8; MERCHANT defaults to the deployer
-# MERCHANT=0x... make deploy-aevum ACCOUNT=aevum-deployer   to send payments elsewhere
+git clone --recurse-submodules https://github.com/emediong-etuk/holdfast && cd holdfast
 ```
-
-Then set `NEXT_PUBLIC_CHECKOUT_AEVUM` in `web/.env.local` and add `aevum` to `NEXT_PUBLIC_NETWORKS`.
-
-**Putting the web app online:** see [Deploy the web app to Vercel](#deploy-the-web-app-to-vercel). The same settings apply to any other host.
-
-> Use a wallet made only for testing. Never paste a private key into chat, an issue, or a committed file.
-
-**Contract verification:** the explorer's verifier isn't working yet, so `forge verify-contract` will fail for now. Put your contract addresses and a link to the source (the exact commit) in your README and submission instead. The command, for when it's back:
 
 ```bash
-forge verify-contract <address> src/Checkout.sol:Checkout --chain-id 44005 \
-  --verifier blockscout --verifier-url https://explorer-test.qday.info/api/
+pnpm install && pnpm verify && pnpm verify:bytecode
 ```
 
----
+`pnpm verify` checks:
 
-## Deploy the web app to Vercel
+- The escrow has bytecode and no admin surface: there is no owner, pause, upgrade or sweep in the ABI, and the EIP-1967 slots are empty.
+- The token is tUSD8.
+- Funds are conserved: ΣPaid − ΣSettled − ΣRefunded = `totalUnsettled` ≤ the escrow's balance.
+- Every Settled event released funds only after its block was verified, or under the 24-hour rule.
+- Every transaction in docs/EVIDENCE.md succeeded.
 
-Deploy your contract first ([above](#deploy-to-aevum-testnet)), then:
+`pnpm verify:bytecode` recompiles the contract and compares its runtime bytecode with `eth_getCode`.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fqday-io%2Faevum-starter-kit&root-directory=web&project-name=aevum-starter-kit&repository-name=aevum-starter-kit&env=NEXT_PUBLIC_NETWORKS%2CNEXT_PUBLIC_CHECKOUT_AEVUM%2CTRUSTED_IP_HEADER&envDefaults=%7B%22NEXT_PUBLIC_NETWORKS%22%3A%22aevum%22%2C%22TRUSTED_IP_HEADER%22%3A%22x-vercel-forwarded-for%22%7D&envDescription=Your%20Checkout%20address%20from%20%60make%20deploy-aevum%60.%20Add%20RELAYER_PRIVATE_KEY%20later%20in%20Project%20Settings%20to%20turn%20on%20gasless%20checkout.&envLink=https%3A%2F%2Fgithub.com%2Fqday-io%2Faevum-starter-kit%23deploy-the-web-app-to-vercel)
-
-The button copies this repo into your GitHub account and creates a Vercel project with **Root Directory** `web`. It asks for:
-
-| Variable | Value |
-|---|---|
-| `NEXT_PUBLIC_NETWORKS` | `aevum` (prefilled). Keep it to `aevum` online: with `fork` or `local`, visitors get a "Local fork" option that points at *their own* 127.0.0.1. |
-| `NEXT_PUBLIC_CHECKOUT_AEVUM` | Your Checkout address from `make deploy-aevum`. |
-| `TRUSTED_IP_HEADER` | `x-vercel-forwarded-for` (prefilled). The relayer rate-limits on this header, which Vercel sets and visitors can't fake. |
-
-Optional, in **Project Settings → Environment Variables** (then redeploy):
-
-| Variable | Value |
-|---|---|
-| `RELAYER_PRIVATE_KEY` | Turns on gasless checkout. A **fresh** wallet with a little tQDAY, never one that holds anything else, and never an anvil key (the relayer refuses those on Aevum). Mark it Sensitive. |
-| `NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM` | Your deploy block. The Activity page starts scanning there. |
-| `NEXT_PUBLIC_WC_PROJECT_ID` | Enables WalletConnect (mobile wallets). Free at [cloud.reown.com](https://cloud.reown.com). |
-| `NEXT_PUBLIC_REPO_URL` | Your repo, for the Docs page's Source link. |
-
-Doing it by hand instead: **Add New → Project**, import your repo, set **Root Directory** to `web`, add the variables above, and deploy. Keep the whole repo connected (not just `web/`): the app imports `packages/aevum` through the pnpm workspace, and Vercel reads `pnpm-lock.yaml` at the repo root.
-
-> **The relayer's limits live in memory.** On Vercel each function instance has its own copy, so they slow down an attacker but don't stop one. Keep only a little tQDAY in the relayer, and move the limits to a shared store (for example Upstash Redis) if your app gets real traffic.
-
----
-
-## How the checkout works
-
-`Checkout` takes one token and one merchant address. Each `orderId` (any `bytes32`) can be paid once; the money goes straight to the merchant and the `Paid(orderId, payer, amount)` event is the receipt.
-
-**Standard** (two transactions, buyer pays gas):
-
-```
-buyer ── approve(Checkout, amount) ──▶ tUSD8
-buyer ── pay(orderId, amount) ───────▶ Checkout ── transferFrom ──▶ merchant
-```
-
-**Gasless** (one signature, the buyer needs no tQDAY):
-
-```
-buyer  ── signs ReceiveWithAuthorization(from, to=Checkout, value, validAfter, validBefore, nonce) ── off-chain
-relayer ── payWithAuthorization(orderId, from, amount, …, v, r, s) ──▶ Checkout
-           Checkout ── receiveWithAuthorization ──▶ tUSD8 ──▶ Checkout ──▶ merchant
-```
-
-Design choices you can reuse:
-
-- The signed `nonce` must equal `Checkout.authorizationNonce(orderId)`. That binds the signature to one order, so a relayer can't reuse it to mark a different order as paid.
-- `receiveWithAuthorization` (not `transferWithAuthorization`) means only the Checkout can pull the funds, so nobody can front-run the signature into a plain transfer.
-- The contract doesn't know prices. Your app decides what an order costs (`priceOf` in [`web/src/lib/order.ts`](web/src/lib/order.ts)) and checks `paymentOf(orderId)` **and its amount** before delivering.
-
-The web relayer ([`web/src/app/api/relay/route.ts`](web/src/app/api/relay/route.ts)) pays gas for anyone who calls it, so it has rails. Keep them if you build on it:
-
-- It only calls `payWithAuthorization` on your Checkout, never anything else.
-- It only relays the price your app set for that order. Otherwise anyone could burn your gas with 0.000001 tUSD8 payments.
-- It skips orders that are already paid or already being submitted, and simulates before sending.
-- It refuses anvil's public keys on a real network, caps the signature window at 1 hour, and rate-limits per IP and per payer with a daily cap.
-- **The limits live in memory.** That works for `next start` on one server. On serverless hosts each instance has its own copy, so move them to a shared store (Redis, your database) before going live. Set `TRUSTED_IP_HEADER` to your host's client-IP header (`x-vercel-forwarded-for` on Vercel, `cf-connecting-ip` behind Cloudflare).
-
-Known limits of this example contract, worth fixing in yours:
-
-- **Anyone can pay any order, with any amount.** `pay(orderId, 1)` marks an order as paid for 0.000001 tUSD8, and can front-run the real buyer (whose transaction then reverts with `AlreadyPaid`). Never ship on `isPaid` alone: compare the amount (and the payer, if it matters). For production, key payments by `keccak256(payer, orderId)` or have the merchant sign each quote.
-- Use unguessable order ids (the app uses random 32 bytes). Sequential invoice numbers can be claimed in advance.
-- The merchant is fixed at deploy time, and tokens sent straight to the contract are stuck.
-
-Code to read, in order:
-
-1. [`contracts/src/Checkout.sol`](contracts/src/Checkout.sol)
-2. [`contracts/test/Checkout.t.sol`](contracts/test/Checkout.t.sol): every rule above as a test
-3. [`contracts/test/fork/AevumFork.t.sol`](contracts/test/fork/AevumFork.t.sol): the same flows against the real tUSD8
-4. [`examples/src/pay-gasless.ts`](examples/src/pay-gasless.ts): sign + relay in about 40 lines
-5. [`web/src/app/checkout/page.tsx`](web/src/app/checkout/page.tsx): both modes in the UI
-
----
-
-## Things that differ from Ethereum
-
-| | What happens | What to do |
-|---|---|---|
-| **Shanghai EVM** | Cancun opcodes (`MCOPY`, `TSTORE`/`TLOAD`, blob ops) don't exist. Code compiled for Cancun deploys fine, then reverts with `invalid opcode`. | Keep `evm_version = "shanghai"` in `foundry.toml` (already set). `make build` runs [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) to catch it. Don't use OpenZeppelin's `*Transient` contracts. |
-| **anvil hides it** | A plain `anvil --fork-url` runs Cancun, so bad bytecode passes local tests. | Always add `--hardfork shanghai` (the Makefile does). |
-| **1,000-block log limit** | `eth_getLogs` over more than 1,000 blocks fails. | Use `getLogsChunked` from `@aevum-kit/aevum`. Store your deploy block and start from there. |
-| **No WebSocket RPC** | `watchContractEvent` over WS won't connect. | Poll over HTTPS (viem's default for `http()` transports). |
-| **Explorer verification** | Not working yet. | See [Deploy](#deploy-to-aevum-testnet). |
-| **Legacy transactions** | The kit's scripts and relayer send legacy (type 0) transactions, the same as QDay's own faucet. | `--legacy` in `forge script`, `type: "legacy"` in viem. |
-
----
-
-## Project layout
-
-```
-contracts/            Foundry project
-  src/Checkout.sol      the example contract
-  src/mocks/MockUSD8.sol  local tUSD8 stand-in (anyone can mint)
-  test/                 unit tests + test/fork (real tUSD8 on a fork)
-  script/Deploy.s.sol   deploys to anvil, a fork or Aevum
-packages/aevum/       chain config, ABIs, EIP-3009 typed data, getLogsChunked
-web/                  Next.js app (wagmi + RainbowKit)
-  src/app/page.tsx        Setup check
-  src/app/checkout/       standard + gasless checkout
-  src/app/receipts/       receipt read from the chain
-  src/app/activity/       Paid events, read in 1,000-block chunks
-  src/app/api/relay/      gasless relayer (server-side)
-  src/app/globals.css     every color and font; edit to rebrand
-examples/             runnable TypeScript scripts
-tools/check-shanghai.mjs  fails the build on Cancun-only opcodes
-LICENSE, NOTICE.md     MIT license and third-party licenses
-```
-
----
-
-## Commands
-
-```
-make install        Fetch Solidity libs and JS packages
-make build          Compile contracts and check they are Shanghai-safe
-make test           Unit tests (local, no network)
-make test-fork      Tests against the real tUSD8 on a local fork of Aevum
-make check          Build, tests and typecheck (CI also runs pnpm build)
-make anvil          Empty local chain (31337) with Aevum's EVM rules
-make fork           Local copy of Aevum testnet on 127.0.0.1:8555 (chain 440050)
-make deploy-local   Deploy MockUSD8 + Checkout to `make anvil`
-make deploy-fork    Deploy Checkout (real tUSD8) to `make fork`
-make deploy-aevum   Deploy Checkout to Aevum testnet (ACCOUNT=<keystore>)
-make mint           `make anvil` only: mint MockUSD8 (TO=, CHECKOUT=, AMOUNT=)
-make deal           `make fork` only: give TO tUSD8 and tQDAY
-make dev            Start the web app on http://localhost:3000
-```
-
-Examples (copy `examples/.env.example` to `examples/.env` first):
+**c. Run the whole system locally:**
 
 ```bash
-pnpm example check-setup      # chain, block, gas price and balances of ADDRESS
-pnpm example pay-gasless      # BUYER_KEY signs, RELAYER_KEY submits
-pnpm example read-payments    # every Paid event, 1,000 blocks at a time
+make install
 ```
 
----
+```bash
+pnpm dev:all
+```
 
-## Submitting your project
+`pnpm dev:all` starts anvil (Shanghai) with a deployed escrow and a mock tUSD8, plus AevumSim (a fake `zkevm_*` finality RPC), the keeper and the web app at http://localhost:3000. Foundry and Node 22 with pnpm are required.
 
-Make it easy for judges to check your on-chain activity:
+## 5. Contracts
 
-- Contract addresses on Aevum testnet (`44005`), with explorer links.
-- A link to the exact commit you deployed.
-- A few transaction hashes that show your app working (the receipt page and the activity page show them).
-- A short demo video or a live URL.
+| | Address | Notes |
+| --- | --- | --- |
+| HoldfastEscrow | [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0) | [deploy tx `0x5a89517a…`](https://explorer-test.qday.info/tx/0x5a89517a3a454cf4a0207be1d000bebedccb910b770d06ee37f0ee2fd5232c71), block [5,350,340](https://explorer-test.qday.info/block/5350340), gas 2,308,543 |
+| tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) | Canonical testnet token: 6 decimals, EIP-3009 |
+| Source | [`contracts/src/HoldfastEscrow.sol`](contracts/src/HoldfastEscrow.sol) at commit [`2cf0922`](https://github.com/emediong-etuk/holdfast/tree/2cf0922) | solc 0.8.24, `evm_version = shanghai`, [evidence/deploy.json](evidence/deploy.json) |
 
-Read the official rules on the DoraHacks challenge page. They win over anything here.
+The Aevum explorer's source verification is down. Instead, `pnpm verify:bytecode` recompiles at the pinned settings and compares the runtime bytecode (metadata stripped) with `eth_getCode`.
 
-### Licenses and credit
+The escrow has **no owner, admin, pause, upgrade or sweep function**. Funds leave it in only two ways:
 
-The organizers confirmed that boilerplate, scaffolding and templates are allowed, as long as their license permits the use. This kit is MIT licensed, so you can build on it.
+- **Settle**, to the merchant. The merchant's policy keeper or the merchant may settle once the payment's own hold has passed, and anyone may settle 24 hours after payment.
+- **Refund**, by the merchant, back to the payer.
 
-- Put a permissive open-source license on your repo, usually MIT or Apache 2.0.
-- If you start from this kit, keep its `LICENSE` file (or its copyright notice) and say so in your README, for example: "Based on Aevum Starter Kit (MIT, PQA Labs)".
-- Keep the original copyright and license headers in any file you copy from another project.
-- Put a short comment above any code snippet you borrow, naming the source repo, author and license.
-- List your third-party dependencies and their licenses in your README or a `NOTICE` file. [NOTICE.md](NOTICE.md) shows one way to do it.
-- If you copy a whole directory or library, keep its original `LICENSE` file in that folder.
+## 6. Proof of deployment
 
----
+Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Testnet smoke runs are in `evidence/smoke-*.json`.
 
-## FAQ
+| Type | Count and links |
+| --- | --- |
+| Gasless payments (`payWithAuthorization`) | See EVIDENCE.md, "payWithAuthorization (gasless)" rows |
+| Approve + `pay` | EVIDENCE.md, "pay (approve path)" |
+| Settles (`settleMany`, carrying `verifiedBatch`) | EVIDENCE.md, "settle" rows. The keeper sends them once Aevum verifies the batch |
+| Refund | EVIDENCE.md, "refund" |
+| Policy updates (`setPolicyWithSig`, gasless) | [`0x21a1e807…`](https://explorer-test.qday.info/tx/0x21a1e807384741dfda92f6a526f1d28c04a7e52ea47fd0e2b87871310160c1a0) and EVIDENCE.md |
+| Agent calls over the 402 rail | EVIDENCE.md, "agent" rows |
 
-**Do I have to use `Checkout`?** No. It's an example. Keep the parts you need (`packages/aevum`, the chunked log reader, the setup checker) and replace the rest.
+**Measured finality on Aevum testnet**
 
-**Can I use account abstraction?** It isn't required for this challenge, and there's no officially supported bundler or paymaster. A normal wallet plus tUSD8 payments is enough. To spare users gas, use the gasless checkout in this kit (EIP-3009 with a relayer). For budgets, limits, expiry and revoke, write them into your own contract. You can deploy your own ERC-4337 setup if you want to, but the team won't support or debug it.
+| Measure | p50 | p95 | Source |
+| --- | --- | --- | --- |
+| Head − verified lag | 4,876 blocks (≈ 83 min) | 5,707 blocks (≈ 97 min) | [lag sampler, 719 samples / 120 min](evidence/lag-2026-12-09T19-50-21-977Z.json) |
+| Time to Verified | 77 min (n = 261) | 96 min | same file |
+| Time to Virtualized | 31 min (n = 533) | 34 min | same file |
+| Block time | 1.015 s | | [evidence/phase0.json](evidence/phase0.json) |
 
-**Can I use Hardhat?** Yes. Set `evmVersion: "shanghai"` in the Solidity settings, and `hardfork: "shanghai"` for the Hardhat network.
+On 2026-12-10 Aevum's verifier stalled. At 12:42 UTC the verified frontier was still block 5,327,961 from 01:42 UTC: 23,016 blocks (11 hours) and 3,053 batches behind ([evidence/verifier-backlog-2026-12-10.json](evidence/verifier-backlog-2026-12-10.json)). Holdfast showed that day's payments as Paid / In batch and held them, which is the point. Settles from that backlog appear in EVIDENCE.md once the batches are verified.
 
-**My transaction fails with `invalid opcode`.** You compiled for Cancun. See [Things that differ from Ethereum](#things-that-differ-from-ethereum).
+## 7. How deeply it uses Aevum
 
-**`eth_getLogs` errors on a big range.** Split it into 1,000-block chunks with `getLogsChunked`.
+| Aevum feature | Where | How |
+| --- | --- | --- |
+| `zkevm_batchNumber`, `zkevm_virtualBatchNumber`, `zkevm_verifiedBatchNumber`, `zkevm_consolidatedBlockNumber` (one batched call) | [`packages/finality/src/sources.ts`](packages/finality/src/sources.ts) | The chain-wide frontier for each stage |
+| `zkevm_batchNumberByBlockNumber`, `zkevm_isBlockVirtualized`, `zkevm_isBlockConsolidated` | same | Per-payment stage. Verified requires `isBlockConsolidated(b)` **and** `b ≤ consolidatedBlockNumber` **and** `batch(b) ≤ verifiedBatch` |
+| `finalized` / `safe` tags | `FinalizedTagSource` in the same file | Fallback finality source. Phase 0 found `finalized` = `zkevm_consolidatedBlockNumber` ([phase0.json](evidence/phase0.json)) |
+| EIP-3009 `receiveWithAuthorization` on tUSD8 | [`HoldfastEscrow.payWithAuthorization`](contracts/src/HoldfastEscrow.sol), [`packages/aevum/src/eip3009.ts`](packages/aevum/src/eip3009.ts) | Gasless pay. The nonce is `keccak256(escrow, merchant, orderId)`, so one order is paid at most once, even on re-submission |
+| `eth_getLogs` 1,000-block limit | [`packages/aevum/src/logs.ts`](packages/aevum/src/logs.ts), [`packages/server/src/indexer.ts`](packages/server/src/indexer.ts) | Chunked scans from the stored deploy block |
+| Legacy (type 0) transactions | relayer, keeper, drip, scripts | `type: "legacy"` everywhere |
+| Shanghai EVM | `contracts/foundry.toml`, `tools/check-shanghai.mjs` in CI | No `MCOPY`, `TSTORE` or `TLOAD` |
+| A load-balanced public RPC whose nodes sit at different heights | [`packages/server/src/sender.ts`](packages/server/src/sender.ts), [`packages/finality/src/engine.ts`](packages/finality/src/engine.ts) | Nonces take the max of several reads and retry when stale. Simulations retry. A missing receipt counts as a reorg only after two observations with the head past the paid block ([DECISIONS.md](docs/DECISIONS.md)) |
 
-**Where do I ask for help?** In the [QDay Discord](https://discord.gg/bYPhjmrSfK)'s Builder Challenge channels (verify first to see them), Monday to Friday, 10:00 to 18:00 HKT.
+Read the finality of any transaction:
 
-**`pnpm audit` reports high advisories in `zod` and `decode-uri-component`.** Both come in through WalletConnect (`@reown/appkit-wallet` pins `zod` 3.22.4; `@walletconnect/utils` 2.21 uses `query-string`). They run only in the browser, are only reached when you set `NEXT_PUBLIC_WC_PROJECT_ID`, and at worst slow down the user's own tab. The relay route doesn't load them. The fix is upstream: RainbowKit moving to wagmi 3 brings WalletConnect 2.26, which drops `query-string`. Forcing newer versions with `pnpm.overrides` swaps in major versions WalletConnect wasn't tested with, so the kit doesn't.
+```bash
+curl -s https://<host>/api/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974/finality
+```
 
----
+Use the finality library in your own app:
 
-MIT licensed, © 2026 PQA Labs. See [LICENSE](LICENSE). Third-party licenses are listed in [NOTICE.md](NOTICE.md).
+```ts
+import { RpcClient, CdkRpcSource, FinalityEngine } from "@holdfast/finality";
+const rpc = new RpcClient({ url: "https://rpc-test.qday.info" });
+const engine = new FinalityEngine({ source: new CdkRpcSource(rpc), rpc });
+const f = await engine.getFinality(txHash); // f.stage, f.batch, f.verifiedBatch, f.evidence (every RPC call and result)
+```
+
+## 8. Safety and trust model
+
+The full analysis is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md): 19 threats, each mapped to a test.
+
+- **No custody.** The escrow has no admin surface, and `pnpm verify` checks this on chain. Server keys can relay, settle and drip, but they cannot take escrowed funds.
+- **No user keys.** Demo burner keys live in the visitor's `sessionStorage`. Server keys are never in a `NEXT_PUBLIC_` variable, never logged, and live only in the host's secret store. The deployer uses Foundry's encrypted keystore. CI runs gitleaks.
+- **Small balances.** The relayer and keeper hold at most 2 tQDAY each, and the demo merchant at most 2 tUSD8. On chain 44005 the server refuses anvil's public keys.
+- **No analytics or personal data.** Rate limits key on salted IP hashes.
+
+**Residual risks:**
+
+- `verifiedBatch` is the settler's claim, audited off-chain by `pnpm verify`.
+- A payer can cancel an unused 3009 authorization in the gap before relay. The exposure is bounded by the per-payer cap.
+- The relayer and keeper are centralized, but replaceable: anyone can relay, and anyone can settle after 24 hours.
+
+## 9. Testing
+
+Full numbers are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md), generated by `pnpm test:report`.
+
+| Layer | Result |
+| --- | --- |
+| Contracts (Foundry: unit, 5 fuzz × 10,000 runs, 5 invariants × 256 × 100) | 75 passed, 0 failed |
+| Coverage, `HoldfastEscrow.sol` | lines 99.15 %, branches 100 %, functions 100 % |
+| Slither | 0 high, 0 medium (lows triaged in [slither-triage.json](docs/slither-triage.json)) |
+| TypeScript (Vitest): finality engine, keeper chaos test (rollback → re-submitted → settled once), relayer, 402 rail | 148 passed |
+| End to end (Playwright on the local stack, including mobile 390×844, reduced motion and axe) | 22 passed |
+| Testnet smoke | `evidence/smoke-*.json` |
+
+## 10. Environment variables
+
+The full list with comments is in [`.env.example`](.env.example).
+
+| Name | Secret | Purpose |
+| --- | --- | --- |
+| `AEVUM_RPC_URL`, `CHAIN_ID`, `TUSD8_ADDRESS`, `EXPLORER_URL` | no | Chain (defaults: Aevum testnet) |
+| `ESCROW_ADDRESS`, `ESCROW_DEPLOY_BLOCK` | no | Deployment, from `evidence/deploy.json` |
+| `PUBLIC_BASE_URL` | no | Receipt links in webhooks and 402 responses |
+| `FINALITY_SOURCE` | no | `auto`, `cdk`, `finalized-tag` or `sim` |
+| `RELAYER_PRIVATE_KEY` | **yes** | Web process: pays gas for gasless payments |
+| `KEEPER_PRIVATE_KEY` | **yes** | Keeper process only: settles and re-submits |
+| `KEEPER_ADDRESS` | no | The keeper's public address, shown by the web process |
+| `DEMO_MERCHANT_PRIVATE_KEY` | **yes** | Web process: signs demo quotes and funds burners |
+| `AGENT_PRIVATE_KEY` | **yes** | Web process: the demo agent on `/agents` |
+| `WEBHOOK_SIGNING_SALT` | **yes** | HMAC salt for IP hashes, sessions and delivery tokens |
+| `DATA_DIR` | no | SQLite location (a volume in production) |
+| `TRUSTED_IP_HEADER` | no | The header carrying the real client IP |
+| `DRIP_DAILY_CAP`, `RELAYER_DAILY_TX_LIMIT`, `KEEPER_POLL_MS`, `MAX_AUTH_WINDOW_SEC`, `AUTH_WINDOW_MARGIN_SEC`, `LOG_LEVEL` | no | Operations |
+| `NEXT_PUBLIC_AEVUM_RPC_URL`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | no | Browser |
+
+## 11. Honest limitations
+
+- **The contract cannot see finality.** Aevum's EVM has no precompile for batch state, so `verifiedBatch` in `settle` is a claim recorded in the event and audited off-chain by `pnpm verify`. Holdfast limits the damage a bad keeper can do: it can release funds only to the rightful merchant, and only after the merchant's own hold.
+- **Holdfast stops at Verified.** The final commitment of the state root to Abelian's PoW chain is not visible from the L2 RPC.
+- **Reorg handling is proven on a fork, not observed on testnet.** The chaos test rolls anvil back and shows re-submission settling exactly once. We have not seen a real Aevum reorg.
+- **Cancel-in-window.** A payer can cancel a 3009 authorization before it is relayed, and instant delivery happens at Paid. Both risks are bounded by `instantDeliveryMax` and `maxUnsettledPerPayer`.
+- **The relayer and keeper are centralized, but replaceable.** Anyone can submit `payWithAuthorization`, and anyone can settle 24 hours after payment.
+- **Testnet only.** It runs as a single instance with SQLite.
+- **The verifier backlog is not ours to control.** When Aevum's verified batch falls hours behind, as it did on 2026-12-10, large payments wait that long for Settled. Holdfast shows the wait honestly.
+- **QDay's x402 facilitator** publishes no endpoint or contract address yet ([phase0.json](evidence/phase0.json)). Holdfast's 402 rail settles through its own escrow on Aevum.
+
+## 12. Business model and roadmap
+
+- **Hosted Holdfast** for merchants and agent sellers: a keeper, signed webhooks and a dashboard. A free tier, then a fee on settled volume.
+- **Q1 2027:** USD8 on mainnet.
+- Adopt the QDay SDK when it ships, and track Abelian commitments as a sixth stage.
+- ERC-8004 identity for keepers.
+- ERC-4337 session keys once a bundler is supported.
+- ML-DSA-65-signed receipts in QDay's Phase 2.
+
+## Deployment
+
+The app ships as one Docker image (web plus keeper under a small supervisor): [`Dockerfile`](Dockerfile), [`railway.json`](railway.json). CI publishes it to GHCR as `ghcr.io/emediong-etuk/holdfast` on `main`.
+
+**On Railway:**
+
+1. Create a service from this repo.
+2. Add a volume at `/data`.
+3. Set the variables in section 10 in **Variables**. Secrets go only there.
+
+The health check is `/api/health`.
+
+As a fallback, [`keeper-cron.yml`](.github/workflows/keeper-cron.yml) runs `pnpm keeper:once` every 5 minutes when the repository variable `KEEPER_CRON_ENABLED` is `true`. GitHub may delay scheduled runs, so it is only a fallback.
+
+## 13. Credits and licenses
+
+- Based on **Aevum Starter Kit (MIT, PQA Labs)**. Its README is kept at [docs/STARTER_KIT.md](docs/STARTER_KIT.md), with [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
+- Uses Foundry, OpenZeppelin Contracts (MIT), viem, wagmi, RainbowKit, Next.js and Tailwind.
+- Holdfast is MIT licensed.
+
+Design decisions are in [docs/DECISIONS.md](docs/DECISIONS.md) and the build log in [docs/PROGRESS.md](docs/PROGRESS.md).

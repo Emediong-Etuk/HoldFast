@@ -39,7 +39,7 @@ export function SiteHeader() {
         <Link href="/" className="no-underline hover:no-underline" aria-label="Holdfast home">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="ml-2 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-2 hidden shrink-0 items-center gap-1 lg:flex">
           {links.map((l) => {
             const active = path.startsWith(l.href);
             return (
@@ -48,14 +48,14 @@ export function SiteHeader() {
                 href={l.href}
                 id={`nav-${l.href.slice(1)}`}
                 aria-current={active ? "page" : undefined}
-                className={cn("rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:bg-ink-800 hover:text-fg hover:no-underline", active && "bg-ink-800 text-fg")}
+                className={cn("whitespace-nowrap rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:bg-ink-800 hover:text-fg hover:no-underline", active && "bg-ink-800 text-fg")}
               >
                 {l.label}
               </Link>
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2 whitespace-nowrap">
           <FinalityPill />
           <TourButton />
           <div className="hidden sm:block">

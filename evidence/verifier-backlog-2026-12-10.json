@@ -1,0 +1,68 @@
+{
+  "rpc": "https://rpc-test.qday.info",
+  "observedAt": "2026-12-10T12:42:22.068Z",
+  "note": "Aevum verifier backlog seen while running the testnet smoke. verifiedBatch was already 717725 at 12:24 UTC and had not moved by this observation.",
+  "summary": {
+    "verifiedBatch": 717725,
+    "virtualBatch": 718832,
+    "batch": 720778,
+    "consolidatedBlock": 5327961,
+    "head": 5350977,
+    "consolidatedBlockTime": "2026-12-10T01:42:03.000Z",
+    "headTime": "2026-12-10T12:41:58.000Z",
+    "lagBlocks": 23016,
+    "lagHours": 11,
+    "batchesAwaitingVerification": 3053
+  },
+  "calls": [
+    {
+      "method": "zkevm_verifiedBatchNumber",
+      "params": [],
+      "result": "0xaf39d"
+    },
+    {
+      "method": "zkevm_virtualBatchNumber",
+      "params": [],
+      "result": "0xaf7f0"
+    },
+    {
+      "method": "zkevm_batchNumber",
+      "params": [],
+      "result": "0xaff8a"
+    },
+    {
+      "method": "zkevm_consolidatedBlockNumber",
+      "params": [],
+      "result": "0x514c59"
+    },
+    {
+      "method": "eth_blockNumber",
+      "params": [],
+      "result": "0x51a641"
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x514c59",
+        false
+      ],
+      "result": {
+        "number": "0x514c59",
+        "hash": "0x3ccad7629a582c26cbd48d608c37227d7ac968bd7c20da8fa4e3c4c7fc8c91ce",
+        "timestamp": "0x6b1a036b"
+      }
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x51a641",
+        false
+      ],
+      "result": {
+        "number": "0x51a641",
+        "hash": "0xce6d4eea38f9e3964e951283e8b53795dcdc0fa4f3729242db550cd4d8d7170e",
+        "timestamp": "0x6b1a9e16"
+      }
+    }
+  ]
+}

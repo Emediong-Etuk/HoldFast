@@ -69,3 +69,24 @@ Every non-obvious choice, why it was made, and what it costs. Newest last within
 | **`docker compose up` runs the production image against Aevum testnet.** The no-secrets local stack (anvil + AevumSim + keeper + web) is `pnpm dev:all`. | The local stack needs Foundry's `anvil`; `pnpm dev:all` is the faster path for judges with Foundry installed. | — |
 | **Keeper cron fallback is opt-in** (`KEEPER_CRON_ENABLED` repository variable) and caches its index between runs. | Forks of the repo must not start settling with missing secrets; GitHub may delay scheduled runs, so the 24 h public settle is the final backstop. | — |
 | **Deploy with Foundry's encrypted keystore** (`cast wallet import holdfast-deployer`), password from a file in the gitignored `.secrets/`. | No key in a file, an env var on the command line, or shell history. | — |
+| **The image was built and run in this sandbox on 2026-12-10**: every page 200, `/api/health` reaches Aevum, SQLite (prebuilt `better-sqlite3`) writes to `/data`, runs as a non-root user, Docker health check `healthy`. The apt toolchain step was skipped there only because the sandbox cannot reach `deb.debian.org`; it stays in the Dockerfile as a fallback for platforms without a prebuilt binding. | Untested deploy config is a claim, not evidence. | The image is about 2 GB: it keeps the workspace `node_modules` because the keeper runs through `tsx`. A compiled keeper and `pnpm deploy --prod` would shrink it; not worth the risk before the deadline. |
+| **Deploy with `forge create`, not `forge script`.** | `forge script` forks state from the RPC and failed twice with "block … not found": Aevum's public RPC is a pool of nodes at different heights. `forge create` sends one legacy transaction and needs no fork. | The script cannot chain the policy step; `bootstrap:testnet` does that afterwards. |
+
+## Aevum's public RPC is a load-balanced pool
+
+Seen on 2026-12-10: `eth_blockNumber` went backwards (5,350,420, then 5,350,369), reads were stale, and the first testnet smoke failed twice because of it (`evidence/smoke-2026-12-10T12-24-22-444Z.json`).
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **Nonces (account and policy) are the max of three reads**; a send that fails with a stale-nonce error retries with nonce + 1, up to 3 times (`packages/server/src/sender.ts`). | One read from a lagging node signed the policy with an old nonce ("The policy signature is not the merchant's"). | Two extra reads per send. |
+| **Relayer simulations retry** (`simulateFresh`, 3 tries, 1.5 s apart) before refusing a payment. | A lagging node said a freshly funded payer had no tUSD8. | A truly underfunded payer waits about 3 s longer for the refusal. |
+| **A missing receipt or a replaced block is REORGED only after 2 consecutive observations by a node whose head has reached the paid block**; otherwise the stage is held and `degraded` is set. | A lagging node answers "no receipt" for a fresh transaction. Reporting a reorg on that would trigger the watchtower for nothing and frighten users. | A real reorg is reported one keeper pass (5 s) later. Proven by the new "lagging node" test and the chaos tests. |
+| **The smoke test polls balance and payment reads** (10 × 3 s) before failing. | Same cause; the smoke must test Holdfast, not the load balancer. | — |
+
+## Docs and media
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **The starter kit's README moved to `docs/STARTER_KIT.md`**; the root README is Holdfast's, in the brief's order. | Judges land on the root README. The kit's licence, notice and README stay in the repo. | — |
+| **Videos are self-hosted at `/videos/*.mp4`; if missing, the slot links to `NEXT_PUBLIC_*_VIDEO_URL` instead of embedding it.** | An embedded YouTube frame loads a third party on page load, against "no analytics", and would need a CSP `frame-src` exception. A link loads nothing until clicked. | One extra click for visitors when the MP4 is not yet published. |
+| **The header's finality pill shows only the soft zone below 1280 px, and nav labels never wrap.** | At 1920 px the hours-long soft zone pushed "Try it" and "Connect Wallet" onto two lines. | — |

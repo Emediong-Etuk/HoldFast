@@ -9,6 +9,7 @@ import { api } from "@/lib/client/api";
 import { useExplorer } from "@/lib/client/config";
 import { ago, dur, n, short, tusd8 } from "@/lib/format";
 import { toneOf } from "@/lib/stages";
+import { PITCH_VIDEO, TECH_VIDEO, VideoSlot } from "@/components/VideoSlot";
 
 interface Proof {
   escrow: string;
@@ -133,6 +134,33 @@ export function ProofClient() {
           ))}
         </ul>
       </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardTitle>Check it yourself, no keys</CardTitle>
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-md bg-ink-950 p-3 font-mono text-xs">{`git clone --recurse-submodules https://github.com/emediong-etuk/holdfast
+cd holdfast && pnpm install
+pnpm verify            # no admin surface, token, conservation, settled-after-verified, evidence txs
+pnpm verify:bytecode   # recompile and compare with eth_getCode`}</pre>
+          <CardHint className="mt-2">Explorer source verification is down on Aevum testnet, so the bytecode check replaces it.</CardHint>
+        </Card>
+        <Card>
+          <CardTitle>Honest limitations</CardTitle>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-fg-2">
+            <li>The contract cannot see finality: <code>verifiedBatch</code> in <code>settle</code> is the settler&apos;s claim, audited off-chain by <code>pnpm verify</code>.</li>
+            <li>Holdfast stops at Verified. The commitment to Abelian&apos;s PoW chain is not visible from the L2 RPC.</li>
+            <li>Reorg handling is proven on a fork (the chaos test), not observed on testnet.</li>
+            <li>Instant delivery at Paid risks a cancelled authorization; the exposure is bounded by the merchant&apos;s cap.</li>
+            <li>The relayer and keeper are centralized but replaceable: anyone may relay, and anyone may settle 24 h after payment.</li>
+            <li>Testnet only, single instance, SQLite. When Aevum&apos;s verifier falls hours behind, Settled waits that long.</li>
+          </ul>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <VideoSlot {...PITCH_VIDEO} />
+        <VideoSlot {...TECH_VIDEO} />
+      </div>
 
       {p?.evidenceFiles.length ? (
         <CardHint>

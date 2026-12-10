@@ -1,9 +1,13 @@
 "use client";
-import { PlayCircle } from "lucide-react";
+import { ExternalLink, PlayCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
-/** Shows the recorded demo if it has been published to /public/media; otherwise an honest placeholder. */
-export function VideoSlot({ src, title }: { src: string; title: string }) {
+/**
+ * Plays a self-hosted MP4 from /public/videos (poster .jpg and English captions .vtt beside it).
+ * If the file is not published, it links to `fallbackUrl` (e.g. YouTube) instead of embedding it,
+ * so no third-party frame loads until the visitor clicks. Otherwise it shows an honest placeholder.
+ */
+export function VideoSlot({ src, title, fallbackUrl }: { src: string; title: string; fallbackUrl?: string }) {
   const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
     fetch(src, { method: "HEAD" }).then((r) => setOk(r.ok)).catch(() => setOk(false));
@@ -18,10 +22,21 @@ export function VideoSlot({ src, title }: { src: string; title: string }) {
       ) : (
         <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-muted">
           <PlayCircle className="size-10" />
-          <span className="text-sm">{ok === null ? "Loading video…" : "Video coming soon — try the live demo instead."}</span>
+          {ok === null ? (
+            <span className="text-sm">Loading video…</span>
+          ) : fallbackUrl ? (
+            <a className="link inline-flex items-center gap-1 text-sm" href={fallbackUrl} target="_blank" rel="noopener noreferrer">
+              Watch “{title}” <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          ) : (
+            <span className="text-sm">Video coming soon. Try the live demo instead.</span>
+          )}
         </div>
       )}
       <figcaption className="border-t border-ink-700 px-4 py-2 text-xs text-muted">{title}</figcaption>
     </figure>
   );
 }
+
+export const PITCH_VIDEO = { src: "/videos/pitch.mp4", title: "Pitch: paid when it's paid, settled when it's final (≤ 3 min)", fallbackUrl: process.env.NEXT_PUBLIC_PITCH_VIDEO_URL || undefined };
+export const TECH_VIDEO = { src: "/videos/tech.mp4", title: "Technical walkthrough: architecture, transactions, tests (≤ 3 min)", fallbackUrl: process.env.NEXT_PUBLIC_TECH_VIDEO_URL || undefined };

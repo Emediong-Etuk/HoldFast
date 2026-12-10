@@ -34,7 +34,8 @@
     "verify": "tsx scripts/verify.ts",
     "verify:bytecode": "tsx scripts/verify-bytecode.ts",
     "local": "tsx scripts/local-stack.ts",
-    "bootstrap:testnet": "tsx scripts/bootstrap-testnet.ts"
+    "bootstrap:testnet": "tsx scripts/bootstrap-testnet.ts",
+    "record:demo": "tsx scripts/record-demo.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -29,3 +29,4 @@ playwright-report/
 web/test-results/
 web/playwright-report/
 evidence/vitest-results.json
+recordings/

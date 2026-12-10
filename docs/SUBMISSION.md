@@ -1,0 +1,58 @@
+# DoraHacks submission: Aevum Builder Challenge #1
+
+Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. Re-check every link from a private window after submitting.
+
+## Checklist
+
+- [ ] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`. Make it public and merge the work branch to `main` so the GHCR image builds.
+- [ ] Live URL: the Railway service, with `/api/health` returning `ok: true`.
+- [ ] Demo video: `pitch.mp4` (≤ 3:00), playing on `/` and `/proof`, plus an upload link (YouTube unlisted is fine).
+- [ ] Technical video: `tech.mp4` (≤ 3:00).
+- [ ] Track: **Decentralized Payments**.
+- [ ] Description fields: problem, architecture, core workflows and technologies (drafts below).
+- [ ] Contract address and transaction links as evidence of Aevum use (below and in `docs/EVIDENCE.md`).
+- [ ] GHCR image: `ghcr.io/emediong-etuk/holdfast:latest`, published by CI on `main`. Make the package public.
+- [ ] `pnpm verify` passes against testnet, and its output is saved to `evidence/verify.json`.
+- [ ] gitleaks clean; no key in the repo or its history.
+
+## Description fields
+
+**Name:** Holdfast
+
+**One line:** Honest "Paid" for tUSD8 on QDay Aevum: escrowed at the first block, released only after M-of-N validators verify the batch.
+
+**Problem.** On QDay Aevum a tUSD8 payment shows "Paid" after one block of about 1 second. QDay's own consensus docs say it can still be reorganized until M-of-N validators verify its batch. We measured that gap at about 4,900 blocks: about 83 minutes, p95 about 97 minutes, from 719 samples over 2 hours. On 2026-12-10 it grew to hours. QDay's Payment Protocol says merchants get funds only after that verification. Yet the official starter kit pays the merchant at the first block, and the explorer shows only "Success".
+
+**Architecture.**
+
+- **A non-custodial escrow contract.** It has no owner, admin, pause, upgrade or sweep.
+- **A web app.** It signs quotes, relays gasless EIP-3009 payments and serves an HTTP 402 agent rail.
+- **A keeper.** It indexes escrow events and reads finality from Aevum's `zkevm_*` RPC methods. It settles once a payment's batch is verified, and a watchtower re-submits the payer's original signed authorization if a rollback drops a payment.
+- **A finality library** (`@holdfast/finality`) that anyone can use.
+
+**Core workflows.**
+
+1. **No-wallet checkout.** A browser burner gets a small tUSD8 drip and signs once; the relayer pays gas; the payment is Paid in escrow in about 1 s.
+2. **Policy-driven delivery.** Small items within the merchant's on-chain cap deliver at Paid. Larger ones deliver at Settled.
+3. **The finality ladder.** Paid → In batch → Virtualized → Verified → Settled, with RPC evidence for every step.
+4. **The merchant console.** Settled vs in-flight balances, a gasless policy editor, payment links and signed webhooks.
+5. **Agent payments over HTTP 402** (`holdfast-exact` scheme), under the same delivery rules.
+6. **Public audit.** `pnpm verify` checks the contract and every settle against Aevum, with no keys.
+
+**Technologies:**
+
+- Solidity 0.8.24 (Shanghai) and Foundry: fuzz and invariant tests, Slither.
+- tUSD8 EIP-3009, and EIP-712 quotes.
+- TypeScript and viem.
+- Next.js 16, Tailwind 4, wagmi and RainbowKit.
+- SQLite, Vitest and Playwright.
+- Docker on Railway, and GitHub Actions with gitleaks.
+- Aevum `zkevm_*` JSON-RPC.
+
+## Evidence of Aevum use
+
+- **Escrow:** [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0)
+- **Deploy:** [`0x5a89517a…`](https://explorer-test.qday.info/tx/0x5a89517a3a454cf4a0207be1d000bebedccb910b770d06ee37f0ee2fd5232c71), block 5,350,340.
+- **Gasless policy update:** [`0x21a1e807…`](https://explorer-test.qday.info/tx/0x21a1e807384741dfda92f6a526f1d28c04a7e52ea47fd0e2b87871310160c1a0)
+- **Gasless payment:** [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974)
+- Every other transaction, settles included as they land, is in [`docs/EVIDENCE.md`](EVIDENCE.md).

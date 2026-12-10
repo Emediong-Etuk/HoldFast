@@ -13,3 +13,5 @@ contracts/cache
 contracts/broadcast
 web/test-results
 web/playwright-report
+recordings
+evidence/vitest-results.json
