@@ -21,7 +21,7 @@ contracts/broadcast/
 .env
 .env.*
 !.env.example
-data/
+/data/
 *.db
 *.db-*
 test-results/
