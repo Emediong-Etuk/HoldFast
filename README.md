@@ -17,7 +17,7 @@ Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 | | |
 | --- | --- |
 | Live site | **[holdfast-bny6.onrender.com](https://holdfast-bny6.onrender.com)** · [health](https://holdfast-bny6.onrender.com/api/health) · [proof](https://holdfast-bny6.onrender.com/proof). Render free plan: the first visit after 15 idle minutes can take about a minute to wake |
-| Pitch video (≤ 3:00) | `web/public/videos/pitch.mp4`, also on `/proof` · script: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md) |
+| Pitch video (2:29) | [`web/public/videos/pitch.mp4`](web/public/videos/pitch.mp4), also on `/` and `/proof`, with captions · narration and shot list: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md). The full ladder to Settled is shown on the local simulated chain, labelled on screen, because Aevum's verifier was stalled on recording day |
 | Technical walkthrough (≤ 3:00) | `web/public/videos/tech.mp4`, also on `/proof` |
 | Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
 | Escrow on Aevum testnet | [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0) |

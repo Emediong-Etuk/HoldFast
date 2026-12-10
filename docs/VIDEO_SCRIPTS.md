@@ -6,19 +6,24 @@ Every number spoken below comes from the evidence. Before recording, check it ag
 
 ---
 
-## 1. Pitch: user, problem, demo (target 2:55)
+## 1. Pitch: as recorded (2:29)
 
-| Time | Shot (`record:demo` clip) | Narration | On-screen caption |
+`web/public/videos/pitch.mp4` was built on 2026-12-10 by `pnpm build:pitch` (`scripts/build-pitch-video.py`) from `record:demo` footage of the live site and one clip from the local simulated chain. The voiceover is ElevenLabs text-to-speech (voice "Ryan, American documentary narrator"), one line per segment; the lines are below and in `pitch.vtt`. The script differs from the first draft because Aevum's verifier was stalled from 01:42 UTC that day: no testnet payment could reach Settled, so the full ladder is shown on AevumSim and labelled as simulated for its whole length. Every sped-up or slowed-down clip says so on screen.
+
+| # | Footage | Narration | On-screen label |
 | --- | --- | --- | --- |
-| 0:00–0:15 | `hero`, first 5 s, on the soft-zone band | "On Aevum, Paid arrives in one second. Final arrives about 83 minutes later, and on a bad day hours later. Every app treats the two as the same thing." | **Paid ≠ final** |
-| 0:15–0:45 | `hero`, scrolled to "The problem, measured"; then a still of the explorer showing "Success" and of the kit's `Checkout.sol` transfer line | "Meet Ada. She sells digital goods online, and her AI agent sells API calls. When a buyer pays, the explorer says Success, and the official starter kit sends tUSD8 straight to her at block one. But QDay's own consensus docs say that block can still be reorganized until validators verify its batch. Right now that gap is" (read the live number) "blocks." | QDay docs: "reorganizations can occur until a batch is finalized" |
-| 0:45–1:10 | `try-small` | "With Holdfast, a buyer with no wallet and no gas gets a demo wallet in the browser, signs once, and our relayer pays the gas. The money is in escrow, Paid, in about a second. This item costs a cent, within Ada's instant-delivery cap, so it is delivered now." | No wallet · no gas · Paid in ~1 s |
-| 1:10–1:40 | `try-large`, then `ladder` | "This one costs fifty cents, above her cap. It shows Paid, and it climbs the ladder: in a batch, virtualized, verified. Only then does our keeper settle, and only then is it delivered." | Delivered at **Settled** |
-| 1:40–2:00 | `ladder` with a receipt at Settled (`--settled-receipt`) | "The receipt shows the evidence for every stage: the batch, the verified batch, the settle transaction." | Every stage links to the chain |
-| 2:00–2:15 | `merchant` | "Ada's console separates Settled money from money in flight. Her policy lives on chain, and she changed it without paying gas." | Settled vs in flight |
-| 2:15–2:30 | `agents` | "Her agent sells data over HTTP 402. A buyer agent pays, gets small calls instantly, and waits for Settled on large ones, under the same rules." | HTTP 402 · same rules for agents |
-| 2:30–2:45 | `proof` | "Why trust it? The escrow has no owner, no admin and no upgrade. If our keeper vanished, anyone could settle after 24 hours. Run `pnpm verify` and check it all yourself, without keys." | No admin · `pnpm verify` · 75 + 153 + 22 tests |
-| 2:45–2:55 | `hero` last frame | "Holdfast: paid when it's paid, settled when it's final." | URL on screen |
+| 1 | `hero` (live) | "On Aevum, a payment looks successful in about a second. But that block is only final once validators verify its batch. Until then, it can still be rolled back." | Paid is not final |
+| 2 | `monitor` (live) | "We measured that gap on the Aevum testnet: about eighty-three minutes on a normal day. As we recorded this, the verifier had been stalled for over seventeen hours. Yet most checkouts treat paid and final as the same thing." | Live Aevum testnet · normal gap p50 about 83 min |
+| 3 | `try-small` (live, 2×) | "Holdfast keeps them apart. A buyer with no wallet and no gas gets a demo wallet in the browser, signs once, and our relayer pays the gas. About a second later, the money is Paid: locked in an escrow with no owner, not yet with the merchant. This item costs one cent, under the merchant's instant-delivery limit, so it's delivered right away." | No wallet · no gas · Paid in about 1 s |
+| 4 | `try-large` (live, 1.5×) | "This one costs fifty cents, above that limit. It's Paid too, but the order is held until it's Settled. The money stays safe in escrow while it waits." | Above the limit: delivered at Settled |
+| 5 | `ladder` (live) | "Every receipt climbs a finality ladder, with chain evidence at each stage: the block, then the batch. On testnet today, it stops at Batched, because Aevum's verifier is stalled. Holdfast never shows Settled before the batch is verified." | Live Aevum testnet · verifier stalled · stops at Batched |
+| 6 | `ladder` on the local stack (`SIM_VERIFY_MS=8000`) | "Here is the same code on our local simulated chain, where verification takes seconds. The batch is posted, then verified, and only then does the keeper settle and pay the merchant." | **SIMULATED CHAIN (AevumSim, local) · not Aevum testnet** |
+| 7 | `merchant` (live, 0.7×) | "The merchant console lists every order at its real stage, and keeps settled money apart from money in flight. The merchant's policy, meaning the hold time, the settle stage and the keeper, lives on chain, and they change it with a signature, without paying gas." | Settled vs in flight · gasless policy on chain |
+| 8 | `agents` (live) | "AI agents pay the same way, over HTTP 402. Small calls are served at Paid. When an agent's unsettled spend reaches its cap, the next calls wait for Settled. And the agent refuses any payment request that doesn't match what it pinned." | HTTP 402 · same rules for agents |
+| 9 | `proof` (live) | "Why trust it? The escrow has no owner, no admin and no upgrade path. If our keeper disappears, anyone can settle after twenty-four hours. Every transaction is listed here, and one command checks it all against the chain, with no keys." | No owner · no admin · pnpm verify |
+| 10 | `hero` still | "Holdfast. Paid when it's paid. Settled when it's final." | holdfast-bny6.onrender.com |
+
+To rebuild it: record the footage (below), put the narration lines in `recordings/voice/01.mp3` … `10.mp3`, then run `pnpm build:pitch`. It writes `pitch.mp4`, `pitch.vtt` and `pitch.jpg`, and fails if the video is over 3:00. Once a testnet payment reaches Settled, re-record `ladder` with `--settled-receipt` and swap segment 6 for it.
 
 ## 2. Technical walkthrough: architecture, transactions, tests (target 2:55)
 

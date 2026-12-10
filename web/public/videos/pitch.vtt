@@ -1,0 +1,126 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:03.740
+On Aevum, a payment looks successful in about a second.
+
+2
+00:00:04.140 --> 00:00:08.460
+But that block is only final once validators verify its batch.
+
+3
+00:00:08.620 --> 00:00:11.020
+Until then, it can still be rolled back.
+
+4
+00:00:11.900 --> 00:00:17.100
+We measured that gap on the Aevum testnet: about eighty-three minutes on a normal day.
+
+5
+00:00:17.500 --> 00:00:22.540
+As we recorded this, the verifier had been stalled for over seventeen hours.
+
+6
+00:00:22.780 --> 00:00:26.620
+Yet most checkouts treat paid and final as the same thing.
+
+7
+00:00:27.500 --> 00:00:29.540
+Holdfast keeps them apart.
+
+8
+00:00:29.820 --> 00:00:37.380
+A buyer with no wallet and no gas gets a demo wallet in the browser, signs once, and our relayer pays the gas.
+
+9
+00:00:37.580 --> 00:00:44.060
+About a second later, the money is Paid: locked in an escrow with no owner, not yet with the merchant.
+
+10
+00:00:44.180 --> 00:00:50.300
+This item costs one cent, under the merchant's instant-delivery limit, so it's delivered right away.
+
+11
+00:00:51.200 --> 00:00:54.400
+This one costs fifty cents, above that limit.
+
+12
+00:00:54.800 --> 00:00:58.320
+It's Paid too, but the order is held until it's Settled.
+
+13
+00:00:58.400 --> 00:01:01.200
+The money stays safe in escrow while it waits.
+
+14
+00:01:02.100 --> 00:01:08.940
+Every receipt climbs a finality ladder, with chain evidence at each stage: the block, then the batch.
+
+15
+00:01:09.220 --> 00:01:14.180
+On testnet today, it stops at Batched, because Aevum's verifier is stalled.
+
+16
+00:01:14.420 --> 00:01:18.020
+Holdfast never shows Settled before the batch is verified.
+
+17
+00:01:18.900 --> 00:01:24.420
+Here is the same code on our local simulated chain, where verification takes seconds.
+
+18
+00:01:24.660 --> 00:01:30.580
+The batch is posted, then verified, and only then does the keeper settle and pay the merchant.
+
+19
+00:01:31.500 --> 00:01:38.260
+The merchant console lists every order at its real stage, and keeps settled money apart from money in flight.
+
+20
+00:01:38.540 --> 00:01:44.780
+The merchant's policy, meaning the hold time, the settle stage and the keeper, lives on chain,
+
+21
+00:01:44.820 --> 00:01:48.060
+and they change it with a signature, without paying gas.
+
+22
+00:01:49.000 --> 00:01:53.800
+AI agents pay the same way, over HTTP 402.
+
+23
+00:01:53.960 --> 00:01:56.120
+Small calls are served at Paid.
+
+24
+00:01:56.200 --> 00:02:01.400
+When an agent's unsettled spend reaches its cap, the next calls wait for Settled.
+
+25
+00:02:01.440 --> 00:02:05.800
+And the agent refuses any payment request that doesn't match what it pinned.
+
+26
+00:02:06.700 --> 00:02:07.660
+Why trust it?
+
+27
+00:02:08.060 --> 00:02:11.900
+The escrow has no owner, no admin and no upgrade path.
+
+28
+00:02:12.300 --> 00:02:16.300
+If our keeper disappears, anyone can settle after twenty-four hours.
+
+29
+00:02:16.780 --> 00:02:22.700
+Every transaction is listed here, and one command checks it all against the chain, with no keys.
+
+30
+00:02:23.600 --> 00:02:24.720
+Holdfast.
+
+31
+00:02:24.960 --> 00:02:28.240
+Paid when it's paid. Settled when it's final.
+
