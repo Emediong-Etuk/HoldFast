@@ -22,8 +22,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 DATA_DIR=/data EVIDENCE_DIR=/a
 WORKDIR /app
 RUN useradd --uid 10001 --create-home holdfast && mkdir -p /data && chown holdfast /data
 COPY --from=build --chown=holdfast /app /app
-USER holdfast
+# Starts as root only to hand the mounted disk to `holdfast`, then drops privileges (scripts/entrypoint.sh).
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "scripts/start-prod.mjs"]
+CMD ["sh", "/app/scripts/entrypoint.sh"]

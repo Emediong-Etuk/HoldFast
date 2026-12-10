@@ -16,7 +16,7 @@ Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 
 | | |
 | --- | --- |
-| Live site | *Set at Railway deploy:* `https://<your-service>.up.railway.app` (see [Deployment](#deployment)) |
+| Live site | *Set at Render deploy:* `https://<service>.onrender.com` (see [Deployment](#deployment)) |
 | Pitch video (≤ 3:00) | `web/public/videos/pitch.mp4`, also on `/proof` · script: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md) |
 | Technical walkthrough (≤ 3:00) | `web/public/videos/tech.mp4`, also on `/proof` |
 | Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
@@ -305,15 +305,18 @@ The full list with comments is in [`.env.example`](.env.example).
 
 ## Deployment
 
-The app ships as one Docker image (web plus keeper under a small supervisor): [`Dockerfile`](Dockerfile), [`railway.json`](railway.json). CI publishes it to GHCR as `ghcr.io/emediong-etuk/holdfast` on `main`.
+The app ships as one Docker image, with the web app and the keeper under a small supervisor: [`Dockerfile`](Dockerfile). It starts as root only to hand the data disk to an unprivileged user, then drops privileges ([`scripts/entrypoint.sh`](scripts/entrypoint.sh)). CI publishes the image to GHCR as `ghcr.io/emediong-etuk/holdfast` on `main`.
 
-**On Railway:**
+**On Render**, using the [`render.yaml`](render.yaml) Blueprint:
 
-1. Create a service from this repo.
-2. Add a volume at `/data`.
-3. Set the variables in section 10 in **Variables**. Secrets go only there.
+1. In the Render dashboard, choose **New → Blueprint**, connect this GitHub repo and pick the branch.
+2. Render reads `render.yaml`. It defines one Docker web service (Starter plan, Frankfurt), a 1 GB disk at `/data`, the health check `/api/health`, and every public variable. It generates `WEBHOOK_SIGNING_SALT` itself.
+3. Render asks for the four secrets: `RELAYER_PRIVATE_KEY`, `KEEPER_PRIVATE_KEY`, `DEMO_MERCHANT_PRIVATE_KEY` and `AGENT_PRIVATE_KEY`. They live only in Render's secret store.
+4. After the first deploy, open `https://<service>.onrender.com/api/health`. Check that `ok` is `true` and that `clientIp.trustedHeaderPresent` is `true`.
 
-The health check is `/api/health`.
+`PUBLIC_BASE_URL` defaults to Render's `RENDER_EXTERNAL_URL`. Set it only for a custom domain.
+
+The Starter plan is needed: Render's free plan has no persistent disk, and it sleeps when idle, which would stop the keeper.
 
 As a fallback, [`keeper-cron.yml`](.github/workflows/keeper-cron.yml) runs `pnpm keeper:once` every 5 minutes when the repository variable `KEEPER_CRON_ENABLED` is `true`. GitHub may delay scheduled runs, so it is only a fallback.
 

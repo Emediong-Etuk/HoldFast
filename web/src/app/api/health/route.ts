@@ -28,6 +28,14 @@ export const GET = handle(async (req) => {
     keeper: hb ? { lastPassSecondsAgo: keeperAgo, address: hb.keeper ?? x.c.keeperAddress ?? null, balanceWei: hb.balanceWei, low: low(hb.balanceWei) } : null,
     relayer: { address: x.c.relayerAddress ?? null, balanceWei: relayerWei, low: low(relayerWei) },
     rpcStats: x.cl.rpc.stats,
+    // Which client-IP headers reached the app on this request (presence only, never values), so an operator
+    // can confirm TRUSTED_IP_HEADER on a new host. Rate limits key on a salted hash of that header.
+    clientIp: {
+      trustedHeader: x.c.TRUSTED_IP_HEADER ?? null,
+      trustedHeaderPresent: x.c.TRUSTED_IP_HEADER ? req.headers.has(x.c.TRUSTED_IP_HEADER) : null,
+      present: ["cf-connecting-ip", "true-client-ip", "x-real-ip", "fly-client-ip"].filter((h) => req.headers.has(h)),
+      forwardedForEntries: (req.headers.get("x-forwarded-for") ?? "").split(",").filter((v) => v.trim()).length,
+    },
   };
   return json(out);
 });

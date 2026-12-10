@@ -1,0 +1,56 @@
+# Render Blueprint for Holdfast: one Docker web service running the web app and the keeper, with
+# SQLite on a persistent disk. In Render: New → Blueprint → pick this repo and branch.
+# Secrets are `sync: false`: Render asks for them once, when the Blueprint is created, and keeps them
+# in its secret store. They are never in this file or the image.
+services:
+  - type: web
+    name: holdfast
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # A persistent disk needs a paid instance; the keeper also needs one that never sleeps.
+    plan: starter
+    region: frankfurt
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: holdfast-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      # ---- chain and deployment (public)
+      - key: AEVUM_RPC_URL
+        value: https://rpc-test.qday.info
+      - key: CHAIN_ID
+        value: "44005"
+      - key: TUSD8_ADDRESS
+        value: "0x456569838f1d43009A91ebA4263147Afd7233483"
+      - key: ESCROW_ADDRESS
+        value: "0xc25d924544cde3541abd5119cf7dd21cf7b68da0"
+      - key: ESCROW_DEPLOY_BLOCK
+        value: "5350340"
+      - key: EXPLORER_URL
+        value: https://explorer-test.qday.info
+      - key: FINALITY_SOURCE
+        value: cdk
+      - key: KEEPER_ADDRESS
+        value: "0xB58b49fD22aDBD6c797d5957025335dd1fCEB1E7"
+      - key: DATA_DIR
+        value: /data
+      # Render serves through Cloudflare, which sets this header to the visitor's IP. Check it on
+      # /api/health → clientIp.trustedHeaderPresent after the first deploy.
+      - key: TRUSTED_IP_HEADER
+        value: cf-connecting-ip
+      # PUBLIC_BASE_URL defaults to Render's RENDER_EXTERNAL_URL; set it only for a custom domain.
+      # ---- secrets (entered in the Render dashboard, never committed)
+      - key: RELAYER_PRIVATE_KEY
+        sync: false
+      - key: KEEPER_PRIVATE_KEY
+        sync: false
+      - key: DEMO_MERCHANT_PRIVATE_KEY
+        sync: false
+      - key: AGENT_PRIVATE_KEY
+        sync: false
+      - key: WEBHOOK_SIGNING_SALT
+        generateValue: true

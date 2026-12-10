@@ -63,7 +63,8 @@ export class ConfigError extends Error {
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
-  const parsed = EnvSchema.safeParse(env);
+  // Render sets RENDER_EXTERNAL_URL (https://<service>.onrender.com); use it when PUBLIC_BASE_URL is not set.
+  const parsed = EnvSchema.safeParse(env.PUBLIC_BASE_URL || !env.RENDER_EXTERNAL_URL ? env : { ...env, PUBLIC_BASE_URL: env.RENDER_EXTERNAL_URL });
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
     throw new ConfigError(`Holdfast configuration is invalid:\n${lines.join("\n")}\nSee .env.example for every value.`);

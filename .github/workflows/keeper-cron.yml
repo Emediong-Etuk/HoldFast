@@ -1,5 +1,5 @@
 # Fallback keeper: one pass every 5 minutes, so verified payments still settle if the main keeper
-# (in the Railway container) is down. Settling is safe to repeat: settleMany skips orders that are
+# (in the Render service) is down. Settling is safe to repeat: settleMany skips orders that are
 # no longer Paid, and the contract itself enforces who may settle and when.
 # Needs repository secrets KEEPER_PRIVATE_KEY (the policy keeper; at most 2 tQDAY), ESCROW_ADDRESS,
 # ESCROW_DEPLOY_BLOCK. GitHub may delay scheduled runs; the 24h permissionless rule is the final backstop.

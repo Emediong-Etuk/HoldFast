@@ -5,7 +5,7 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 ## Checklist
 
 - [ ] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`. Make it public and merge the work branch to `main` so the GHCR image builds.
-- [ ] Live URL: the Railway service, with `/api/health` returning `ok: true`.
+- [ ] Live URL: the Render service (`https://<service>.onrender.com`), with `/api/health` returning `ok: true`.
 - [ ] Demo video: `pitch.mp4` (≤ 3:00), playing on `/` and `/proof`, plus an upload link (YouTube unlisted is fine).
 - [ ] Technical video: `tech.mp4` (≤ 3:00).
 - [ ] Track: **Decentralized Payments**.
@@ -46,7 +46,7 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 - TypeScript and viem.
 - Next.js 16, Tailwind 4, wagmi and RainbowKit.
 - SQLite, Vitest and Playwright.
-- Docker on Railway, and GitHub Actions with gitleaks.
+- Docker on Render, and GitHub Actions with gitleaks.
 - Aevum `zkevm_*` JSON-RPC.
 
 ## Evidence of Aevum use

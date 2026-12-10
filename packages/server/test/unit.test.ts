@@ -214,6 +214,11 @@ describe("config", () => {
   it("explains what is missing", () => {
     expect(() => loadConfig({})).toThrow(/\.env\.example/);
   });
+  it("uses Render's RENDER_EXTERNAL_URL as the public URL unless PUBLIC_BASE_URL is set", () => {
+    expect(loadConfig({ ...base, RENDER_EXTERNAL_URL: "https://holdfast.onrender.com" }).PUBLIC_BASE_URL).toBe("https://holdfast.onrender.com");
+    expect(loadConfig({ ...base, RENDER_EXTERNAL_URL: "https://holdfast.onrender.com", PUBLIC_BASE_URL: "https://pay.example" }).PUBLIC_BASE_URL).toBe("https://pay.example");
+    expect(loadConfig(base).PUBLIC_BASE_URL).toBe("http://localhost:3000");
+  });
 });
 
 describe("logs", () => {

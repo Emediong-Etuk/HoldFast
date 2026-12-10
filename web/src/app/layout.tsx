@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: { default: "Holdfast — stablecoin checkout that knows the difference between paid and settled", template: "%s · Holdfast" },
   description:
     "tUSD8 checkout and agent payments on QDay Aevum. Paid is non-custodial escrow at the first block; Settled is released to the merchant only after validators verify the batch.",
-  metadataBase: new URL(process.env.PUBLIC_BASE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"),
   openGraph: { title: "Holdfast", description: "Paid ≠ Settled. Stablecoin checkout on QDay Aevum with honest finality.", type: "website" },
   icons: { icon: "/icon.svg" },
 };

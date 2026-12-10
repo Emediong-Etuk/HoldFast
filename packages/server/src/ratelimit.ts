@@ -20,8 +20,8 @@ export function ipHash(ip: string, salt: string): string {
 
 /**
  * The caller's IP. Clients can write any X-Forwarded-For they like, so never trust its first entry.
- * Set TRUSTED_IP_HEADER to the header your host sets itself (Railway/Fly: fly-client-ip, Cloudflare:
- * cf-connecting-ip). Otherwise take the entry our own proxy appended last.
+ * Set TRUSTED_IP_HEADER to the header your host sets itself (Render and Cloudflare: cf-connecting-ip;
+ * Fly: fly-client-ip). Otherwise take the entry our own proxy appended last.
  */
 export function clientIp(headers: Headers, trustedHeader?: string): string {
   if (trustedHeader) {
