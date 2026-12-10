@@ -290,7 +290,7 @@ The full list with comments is in [`.env.example`](.env.example).
 - **Reorg handling is proven on a fork, not observed on testnet.** The chaos test rolls anvil back and shows re-submission settling exactly once. We have not seen a real Aevum reorg.
 - **Cancel-in-window.** A payer can cancel a 3009 authorization before it is relayed, and instant delivery happens at Paid. Both risks are bounded by `instantDeliveryMax` and `maxUnsettledPerPayer`.
 - **The relayer and keeper are centralized, but replaceable.** Anyone can submit `payWithAuthorization`, and anyone can settle 24 hours after payment.
-- **Testnet only.** It runs as a single instance with SQLite.
+- **Testnet only.** It runs as a single instance with SQLite. On Render's free plan the database resets on restart and is rebuilt from chain, and the watchtower only covers payments relayed since the last restart.
 - **The verifier backlog is not ours to control.** When Aevum's verified batch falls hours behind, as it did on 2026-12-10, large payments wait that long for Settled. Holdfast shows the wait honestly.
 - **QDay's x402 facilitator** publishes no endpoint or contract address yet ([phase0.json](evidence/phase0.json)). Holdfast's 402 rail settles through its own escrow on Aevum.
 
@@ -307,16 +307,21 @@ The full list with comments is in [`.env.example`](.env.example).
 
 The app ships as one Docker image, with the web app and the keeper under a small supervisor: [`Dockerfile`](Dockerfile). It starts as root only to hand the data disk to an unprivileged user, then drops privileges ([`scripts/entrypoint.sh`](scripts/entrypoint.sh)). CI publishes the image to GHCR as `ghcr.io/emediong-etuk/holdfast` on `main`.
 
-**On Render**, using the [`render.yaml`](render.yaml) Blueprint:
+**On Render's free plan**, using the [`render.yaml`](render.yaml) Blueprint:
 
 1. In the Render dashboard, choose **New → Blueprint**, connect this GitHub repo and pick the branch.
-2. Render reads `render.yaml`. It defines one Docker web service (Starter plan, Frankfurt), a 1 GB disk at `/data`, the health check `/api/health`, and every public variable. It generates `WEBHOOK_SIGNING_SALT` itself.
+2. Render reads `render.yaml`. It defines one free Docker web service in Frankfurt, the health check `/api/health`, and every public variable. It generates `WEBHOOK_SIGNING_SALT` itself.
 3. Render asks for the four secrets: `RELAYER_PRIVATE_KEY`, `KEEPER_PRIVATE_KEY`, `DEMO_MERCHANT_PRIVATE_KEY` and `AGENT_PRIVATE_KEY`. They live only in Render's secret store.
 4. After the first deploy, open `https://<service>.onrender.com/api/health`. Check that `ok` is `true` and that `clientIp.trustedHeaderPresent` is `true`.
+5. **Keep it awake.** Free services sleep after about 15 minutes without visitors, which pauses the keeper. Point a free uptime monitor at `https://<service>.onrender.com/api/health` every 5 minutes; [UptimeRobot](https://uptimerobot.com) and [cron-job.org](https://cron-job.org) both work. Render's 750 free instance hours a month cover one service running all month.
 
-`PUBLIC_BASE_URL` defaults to Render's `RENDER_EXTERNAL_URL`. Set it only for a custom domain.
+What the free plan changes:
 
-The Starter plan is needed: Render's free plan has no persistent disk, and it sleeps when idle, which would stop the keeper.
+- **There is no persistent disk.** SQLite lives in the container and resets on every restart or deploy. Nothing on chain is lost: the keeper rebuilds the payment index from the escrow's events on its first pass (about 30 s, measured).
+- **What does reset:** the `/monitor` lag history, rate-limit counters, merchant webhook settings and the watchtower's copies of signed authorizations. The watchtower can only re-submit a rolled-back payment it relayed since the last restart.
+- **Memory:** the web app and keeper together use about 230 MB of the 512 MB, measured with both running under a 512 MB cap.
+
+On a paid plan, add a disk at `/data` (see the comment in `render.yaml`). The image already hands the disk to its unprivileged user. `PUBLIC_BASE_URL` defaults to Render's `RENDER_EXTERNAL_URL`; set it only for a custom domain.
 
 As a fallback, [`keeper-cron.yml`](.github/workflows/keeper-cron.yml) runs `pnpm keeper:once` every 5 minutes when the repository variable `KEEPER_CRON_ENABLED` is `true`. GitHub may delay scheduled runs, so it is only a fallback.
 

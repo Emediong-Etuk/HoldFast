@@ -16,5 +16,5 @@ Updated after each phase. Evidence links point at files in this repository.
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).
-- **Render** needs the owner's account: New → Blueprint from this repo (`render.yaml`), then the four secrets.
+- **Render (free plan)** needs the owner's account: New → Blueprint from this repo (`render.yaml`), the four secrets, and a free uptime monitor on `/api/health` to keep the service awake.
 - **Videos** need a voiceover: footage from `pnpm record:demo`, recipe in `docs/VIDEO_SCRIPTS.md`.

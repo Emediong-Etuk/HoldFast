@@ -1,5 +1,5 @@
 # Render Blueprint for Holdfast: one Docker web service running the web app and the keeper, with
-# SQLite on a persistent disk. In Render: New → Blueprint → pick this repo and branch.
+# SQLite in the container (free plan) or on a persistent disk (paid plan). In Render: New → Blueprint → pick this repo and branch.
 # Secrets are `sync: false`: Render asks for them once, when the Blueprint is created, and keeps them
 # in its secret store. They are never in this file or the image.
 services:
@@ -8,16 +8,15 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # A persistent disk needs a paid instance; the keeper also needs one that never sleeps.
-    plan: starter
+    # Free plan: 512 MB (web + keeper use about 230 MB), no persistent disk, sleeps after ~15 min
+    # without visitors. Keep it awake with a free uptime pinger on /api/health (see README → Deployment).
+    # Without a disk, SQLite lives in the container and resets on restart; the keeper rebuilds the
+    # payment index from the chain on its first pass (about 30 s). On a paid plan, add:
+    #   disk: { name: holdfast-data, mountPath: /data, sizeGB: 1 }
+    plan: free
     region: frankfurt
-    numInstances: 1
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: holdfast-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       # ---- chain and deployment (public)
       - key: AEVUM_RPC_URL
