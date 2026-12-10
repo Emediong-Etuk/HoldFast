@@ -16,6 +16,7 @@ import { getPayment } from "./indexer";
 import { statsFromDb } from "./stats";
 import { kvGet, type DB } from "./db";
 import { hit } from "./ratelimit";
+import { freshest, maxRead } from "./sender";
 
 export type DeliveryDecision =
   | { deliver: true; tier: "instant" | "settled"; token: string; amount: string; payer: Address; stage: string }
@@ -62,13 +63,15 @@ export async function deliver(
   const ok = await cl.pub.verifyMessage({ address: caller, message: deliverMessage(merchant, orderId), signature }).catch(() => false);
   if (!ok) throw new HoldfastError("bad_signature", "Sign the delivery request with the paying wallet.", 401);
   const [p, policy] = await Promise.all([
-    cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [merchant, orderId] }),
+    // Aevum's RPC is a pool of nodes at different heights: one lagging node must not say "not paid".
+    freshest(() => cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [merchant, orderId] }), (x) => x.state),
     cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "policyOf", args: [merchant] }),
   ]);
   if (p.state === 0) throw new HoldfastError("not_paid", "This order is not paid yet.", 404, "Pay first, then come back.");
   if (p.state === 3) throw new HoldfastError("refunded", "This order was refunded.", 410);
   if (p.payer.toLowerCase() !== caller.toLowerCase()) throw new HoldfastError("not_payer", "Only the wallet that paid can collect this order.", 403);
-  const unsettled = await cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "unsettledByPayer", args: [merchant, caller] });
+  // The highest exposure any node reports: a stale low number must not unlock instant delivery.
+  const unsettled = await maxRead(() => cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "unsettledByPayer", args: [merchant, caller] }));
   const chain = await cl.source.chainStatus();
   const verified = p.paidBlock <= chain.consolidatedBlock;
   const view: PaymentView = { payer: p.payer, amount: p.amount, state: p.state, paidBlock: p.paidBlock, paidAt: p.paidAt };

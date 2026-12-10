@@ -1,0 +1,554 @@
+{
+  "base": "http://localhost:3400",
+  "commit": "f66a6d7f3ba6fe4f41e097bc118ca1c4320da9a3",
+  "at": "2026-12-10T12:34:17.542Z",
+  "ok": false,
+  "durationSec": 970,
+  "options": {
+    "product": "pulse",
+    "payments": 10,
+    "agentCalls": 20,
+    "approvePay": true,
+    "refund": true,
+    "policy": true,
+    "waitSettle": false
+  },
+  "steps": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "chain 44005, escrow 0xC25D924544cDE3541aBD5119Cf7DD21cF7B68da0, all-ok true",
+      "at": "2026-12-10T12:34:19.306Z",
+      "ms": 1765
+    },
+    {
+      "name": "deployed bytecode equals this commit's build",
+      "ok": true,
+      "detail": "identical (immutables masked)",
+      "at": "2026-12-10T12:34:20.584Z",
+      "ms": 3042
+    },
+    {
+      "name": "gasless policy update (merchant signs, relayer pays gas)",
+      "ok": true,
+      "txHash": "0x07235c832b6e66b8bb63a1d09061de8fbfd6b5e3f4e89f80ac3a07274d044ed4",
+      "detail": "nonce 1 → 2",
+      "at": "2026-12-10T12:34:52.553Z",
+      "ms": 35011
+    },
+    {
+      "name": "drip tUSD8 to a fresh burner",
+      "ok": true,
+      "txHash": "0xea620d5a09835b9bee69e86d3a72ef959eea37d48e923bbc31bc56010508a817",
+      "at": "2026-12-10T12:34:54.747Z",
+      "ms": 37205
+    },
+    {
+      "name": "payment 1 (drip burner): gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xcad1b07683ee2b904e59b461c66383c756b02080edd5f1a51128b4af0494a146",
+      "detail": "block 5350763, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:35:39.278Z",
+      "ms": 81736
+    },
+    {
+      "name": "receipt shows the payment",
+      "ok": true,
+      "detail": "stage BATCHED",
+      "at": "2026-12-10T12:35:41.226Z",
+      "ms": 83684
+    },
+    {
+      "name": "not Settled before Verified",
+      "ok": true,
+      "detail": "BATCHED",
+      "at": "2026-12-10T12:35:41.226Z",
+      "ms": 83684
+    },
+    {
+      "name": "delivery follows policy (pulse)",
+      "ok": true,
+      "detail": "200 instant at BATCHED",
+      "at": "2026-12-10T12:35:43.829Z",
+      "ms": 86287
+    },
+    {
+      "name": "payment 2: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xe82e67e0c558217462c4796d0020bcfb03ac32e1617105f880930b2d0fe18997",
+      "detail": "block 5350773, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:36:03.105Z",
+      "ms": 105563
+    },
+    {
+      "name": "payment 3: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x509f9c7e1f1ebc491cb551b5eac6070078f1d597a36cb07115161c926766c9b2",
+      "detail": "block 5350792, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:36:28.465Z",
+      "ms": 130923
+    },
+    {
+      "name": "payment 4: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xe0a4615ec617185b3eb87f742b6ddf4de5957391629f853e5433c3dcbec0b0ba",
+      "detail": "block 5350805, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:36:53.661Z",
+      "ms": 156119
+    },
+    {
+      "name": "payment 5: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x2a0d94bf22e51f7c0116bfe538e09d99b33155f752775fe7f51e3ae9570e9d16",
+      "detail": "block 5350830, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:37:23.550Z",
+      "ms": 186008
+    },
+    {
+      "name": "payment 6: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x02b60c25d6b18dee1bcc18d18e6a5ecd86b4b843e7bd4b209bf32f3f7bc36aaa",
+      "detail": "block 5350849, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:37:44.935Z",
+      "ms": 207393
+    },
+    {
+      "name": "payment 7: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xf96aeb63cfa800e6d505727998b8db1389f8ff1d5ebf218238abcf907f49c718",
+      "detail": "block 5350862, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:38:01.686Z",
+      "ms": 224144
+    },
+    {
+      "name": "payment 8: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0xb6b425ce986ddbcd09754f95ab06ec7967f47a170a29d5247b73b5f8b1e6a0a3",
+      "detail": "block 5350880, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:38:35.347Z",
+      "ms": 257805
+    },
+    {
+      "name": "payment 9: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x3cc85d912a2298dd99aebde843ef05c72edca9cdb383b76f525f9aaac107ad01",
+      "detail": "block 5350894, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:39:04.983Z",
+      "ms": 287441
+    },
+    {
+      "name": "payment 10: gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x78f4e17da3b4f62908c479f0b898f1883314e02d4cb62ff07bb7d11c7c0e9e2f",
+      "detail": "block 5350916, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T12:39:39.047Z",
+      "ms": 321505
+    },
+    {
+      "name": "approve + pay (payer's own gas)",
+      "ok": true,
+      "txHash": "0x01cda33a3a13e029d74f3324bf36e0842597b77d817659fa0214161f0ff4c1e3",
+      "detail": "block 5350941",
+      "at": "2026-12-10T12:40:33.800Z",
+      "ms": 376258
+    },
+    {
+      "name": "merchant refund returns the exact amount to the payer",
+      "ok": true,
+      "txHash": "0x97687d0b396591f44c977d2ac97a800a9e615fbec6472359180985121a47e3ca",
+      "detail": "+10000 µtUSD8",
+      "at": "2026-12-10T12:40:44.999Z",
+      "ms": 387457
+    },
+    {
+      "name": "agent call 1/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:41:08.941Z",
+      "ms": 411399
+    },
+    {
+      "name": "agent call 2/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x1f873b3edfa6635169ccf459c70d4f33351ebf1e1b6056de69c6e235fbc1b9f0",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:41:45.109Z",
+      "ms": 447567
+    },
+    {
+      "name": "agent call 3/20: 402 → X-PAYMENT → held until Settled",
+      "ok": true,
+      "txHash": "0x6fe758e5a8326d8ba3090e3b32e93059e43fdb908f5b07990d57e28eb86de577",
+      "detail": "still SUBMITTED; follow http://localhost:3400/receipt/0x6E7B23F446965d195583811Ae56045bcCf876FEa/0x4da25b729704dc6e57bf1ed2c88d6adefc6f5deb33fa49c0fd1995f11ccdd97a",
+      "at": "2026-12-10T12:42:28.993Z",
+      "ms": 491451
+    },
+    {
+      "name": "agent call 4/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:43:03.138Z",
+      "ms": 525596
+    },
+    {
+      "name": "agent call 5/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x4d0cca8e3bb780e635b5de2c92941065b14aba169e97aedc116973e998d5b91e",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:43:23.864Z",
+      "ms": 546322
+    },
+    {
+      "name": "agent call 6/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x74958570397ee69c994bd584cd9c76a231b810a76d200db2fc3706da84cb3e13",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:44:00.076Z",
+      "ms": 582534
+    },
+    {
+      "name": "agent call 7/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0xee8021c43a529a49a23cf282c6fa69499e30647ac331ba1c9ef436f122fc248b",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:44:27.790Z",
+      "ms": 610248
+    },
+    {
+      "name": "agent call 8/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0xaf95a8af1aeba8a25c28ba5fe6fc786086efcf43b9ab4512dcb6549b9e77fce0",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:44:56.001Z",
+      "ms": 638459
+    },
+    {
+      "name": "agent call 9/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x25a7a78cd17d1ad930bc0169739b0dcabf8afc6ee9e43c179223ccd3bad0e9ad",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:45:19.784Z",
+      "ms": 662242
+    },
+    {
+      "name": "agent call 10/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x8d4d4e7baf62f39b9dcb3410a6087c4600035406af24906d68f4d70c13cb04e4",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:45:46.661Z",
+      "ms": 689119
+    },
+    {
+      "name": "agent call 11/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x93e0d5d57c2ee912addd996d08bc69b03cec08cc1a569167b2ffe77cc24c0940",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:46:15.646Z",
+      "ms": 718104
+    },
+    {
+      "name": "agent call 12/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:46:49.385Z",
+      "ms": 751843
+    },
+    {
+      "name": "agent call 13/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x824041127b45abb6aa82329042b4ca4ee8f92ea9fa584fb101823ef2571650c7",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:47:14.380Z",
+      "ms": 776838
+    },
+    {
+      "name": "agent call 14/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0xd1b9e66c7d21b54f6aeb4eae21822bece8c248400b4100d10c03b7d940a002c1",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:47:34.753Z",
+      "ms": 797211
+    },
+    {
+      "name": "agent call 15/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x247aecb902853663ff36d545929c1155b7658449e34eac7b327461c81f66696e",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:48:01.074Z",
+      "ms": 823532
+    },
+    {
+      "name": "agent call 16/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0xd65408e04048c18bff89546cc96b1c54639189b9b5f3834ca4b211fb8d6af21c",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:48:23.948Z",
+      "ms": 846406
+    },
+    {
+      "name": "agent call 17/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x589161513db5eff59577827c13d56475d551ebada44e725b50d641c05578c305",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:48:52.232Z",
+      "ms": 874690
+    },
+    {
+      "name": "agent call 18/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "txHash": "0x61556701bf701a8e8c035c6b27be16c609eadede62c8b299d6576665d5991836",
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:49:16.957Z",
+      "ms": 899415
+    },
+    {
+      "name": "agent call 19/20: 402 → X-PAYMENT → 200",
+      "ok": true,
+      "detail": "instant at PAID",
+      "at": "2026-12-10T12:49:50.561Z",
+      "ms": 933019
+    },
+    {
+      "name": "agent call 20/20: 402 → X-PAYMENT → held until Settled",
+      "ok": false,
+      "detail": "not_paid: This order is not paid yet.",
+      "at": "2026-12-10T12:50:19.533Z",
+      "ms": 961991
+    },
+    {
+      "name": "agent rail: 18 delivered at once, 1 held for Settled",
+      "ok": false,
+      "at": "2026-12-10T12:50:19.533Z",
+      "ms": 961991
+    },
+    {
+      "name": "on-chain totals reconcile",
+      "ok": true,
+      "detail": "27 orders, 270000 µtUSD8 paid; escrow holds 320000 ≥ totalUnsettled 320000",
+      "at": "2026-12-10T12:50:27.228Z",
+      "ms": 969686
+    }
+  ],
+  "orders": [
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xdc2266036f17a8352299adf1a2f777abc35872fb5bb11d8f16b2561643fba64f",
+      "payer": "0x73b40ee400Be3DFACCfEa7b195902ccEBACfBfc4",
+      "amount": "10000",
+      "payTx": "0xcad1b07683ee2b904e59b461c66383c756b02080edd5f1a51128b4af0494a146"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x2b1f3e9613b4fd60baf72ea4d89d8ca4e43228e2c2cce0275e49daa475d04f1f",
+      "payer": "0xC88DCcf5273DCF87937F4b397C40188079f9C2A6",
+      "amount": "10000",
+      "payTx": "0xe82e67e0c558217462c4796d0020bcfb03ac32e1617105f880930b2d0fe18997"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xf3d840b138b4f2eba99bb85980e0a9ab30754f9ea4c5c5f618c27e6798e9a150",
+      "payer": "0xC0899785fcC46E34f9ae06E196c1C73D0dbbba50",
+      "amount": "10000",
+      "payTx": "0x509f9c7e1f1ebc491cb551b5eac6070078f1d597a36cb07115161c926766c9b2"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x65dec434701806310573ca63a45f5e03ff6977bed18658aecb98508b66eace9b",
+      "payer": "0x487E5FeDa79284C718e081Fcac85D222eA994d57",
+      "amount": "10000",
+      "payTx": "0xe0a4615ec617185b3eb87f742b6ddf4de5957391629f853e5433c3dcbec0b0ba"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xf01a7060097736ab76d032c1f2e7e8d810d9c51ca191f3ae67a7f8d99d877ac8",
+      "payer": "0xE7cC868e7BD83F13965683b2952e5bb52DBd8562",
+      "amount": "10000",
+      "payTx": "0x2a0d94bf22e51f7c0116bfe538e09d99b33155f752775fe7f51e3ae9570e9d16"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x78d8f06a9bf8ef6c649676887f82f03edb775963f4b05c3ccde90bdfa86a57e1",
+      "payer": "0xDf0Ff9CD1D49B239fAd002b876a5eB6e03ddF0FB",
+      "amount": "10000",
+      "payTx": "0x02b60c25d6b18dee1bcc18d18e6a5ecd86b4b843e7bd4b209bf32f3f7bc36aaa"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xa12373bd1bb66324fb0d717a996022ec6167c9530677964e5df5d68a5b86cf00",
+      "payer": "0xF859B76b2E61FBd29E01eF40eF4293266c056408",
+      "amount": "10000",
+      "payTx": "0xf96aeb63cfa800e6d505727998b8db1389f8ff1d5ebf218238abcf907f49c718"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x1c182861d77d4ac69d8020693d4ac69e561b0eef98ece7a5fe428a6ce15d8ad6",
+      "payer": "0x3523F6d7fe6e4cDa960B6A93Fa9caDD045B8086C",
+      "amount": "10000",
+      "payTx": "0xb6b425ce986ddbcd09754f95ab06ec7967f47a170a29d5247b73b5f8b1e6a0a3"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xaf429a273987dc44503ac061bd493f34442035816aa8b1af1b103afe93a57f25",
+      "payer": "0x20dc23F24a7AaE2ecD1505b906fd446d36240fED",
+      "amount": "10000",
+      "payTx": "0x3cc85d912a2298dd99aebde843ef05c72edca9cdb383b76f525f9aaac107ad01"
+    },
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xf6dada7b48b05be538ec92438b782a3b26815ebf0e644788327da6f125764480",
+      "payer": "0xF434Cab4cEc767b325De0ebB4746E647705336B0",
+      "amount": "10000",
+      "payTx": "0x78f4e17da3b4f62908c479f0b898f1883314e02d4cb62ff07bb7d11c7c0e9e2f"
+    },
+    {
+      "kind": "approve+pay",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x704631af326e72cd700cb85f05df103dfed61a7ce7225f6797e2ccf9aa102a3c",
+      "payer": "0x1538190B0992E1e4E827007EBBb19dc5c9E12Dc6",
+      "amount": "10000",
+      "payTx": "0x01cda33a3a13e029d74f3324bf36e0842597b77d817659fa0214161f0ff4c1e3",
+      "refunded": true,
+      "refundTx": "0x97687d0b396591f44c977d2ac97a800a9e615fbec6472359180985121a47e3ca"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x89df539b74defa600842e435cef7b9c4f8dfd27dc6b21d91e60419e0832fc4aa",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x169fe46dc498050738d40561e486ee28dfac7f60f3124e31a733a63e336d77f4",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x1f873b3edfa6635169ccf459c70d4f33351ebf1e1b6056de69c6e235fbc1b9f0"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x4da25b729704dc6e57bf1ed2c88d6adefc6f5deb33fa49c0fd1995f11ccdd97a",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x6fe758e5a8326d8ba3090e3b32e93059e43fdb908f5b07990d57e28eb86de577"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x870b338bcbdc28a39c83d00752eca21d35250200d15dfe57775b2ffd93656b10",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x4d0cca8e3bb780e635b5de2c92941065b14aba169e97aedc116973e998d5b91e"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xf956f8efd09b7bb59069ed26f1b7e536e1dbf73d9eb92a3b5dde51961341f385",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x74958570397ee69c994bd584cd9c76a231b810a76d200db2fc3706da84cb3e13"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xd2ea586259e0a4bcd8457bcb60622573e0594b5d2416c90743f931a6562753c9",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0xee8021c43a529a49a23cf282c6fa69499e30647ac331ba1c9ef436f122fc248b"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xcb21f661bdddfb041ad1039b2f4e80418e54f3ac489face4723cf4b2af131822",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0xaf95a8af1aeba8a25c28ba5fe6fc786086efcf43b9ab4512dcb6549b9e77fce0"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xf6cd25ed39c72aef6cba7688c9896bf8f57eb24efb865482f924db331a17e9bf",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x25a7a78cd17d1ad930bc0169739b0dcabf8afc6ee9e43c179223ccd3bad0e9ad"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x0d552780cc57b7d1d8ef202d143761fff759d5712453d7c39c525230b588968a",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x8d4d4e7baf62f39b9dcb3410a6087c4600035406af24906d68f4d70c13cb04e4"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x1e0653ec310d5481d9988d6e970e9759b968a91b8187c07397b81b73e10a409a",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x93e0d5d57c2ee912addd996d08bc69b03cec08cc1a569167b2ffe77cc24c0940"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xc17472e0da230916e3675a9fcc7f747142edce0be7afd3194b2a998a040f6712",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x824041127b45abb6aa82329042b4ca4ee8f92ea9fa584fb101823ef2571650c7"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xce79d69775484bdc5581ae7a2f9c3a4b27dcd940e561ddca0633ba03368ed439",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0xd1b9e66c7d21b54f6aeb4eae21822bece8c248400b4100d10c03b7d940a002c1"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xfee7fc9306cce3e5fa751d156b892f5401c5c19140962109b81971b07af6d3e2",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x247aecb902853663ff36d545929c1155b7658449e34eac7b327461c81f66696e"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x4f0129de4144827bad85fd227a33dd3cd202ff8f58035fdcca0f92b6016ff567",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0xd65408e04048c18bff89546cc96b1c54639189b9b5f3834ca4b211fb8d6af21c"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x960bdbf37c195dbc83da4a7d014d8dda27848364ba0a08ee8abf9818736b54a7",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x589161513db5eff59577827c13d56475d551ebada44e725b50d641c05578c305"
+    },
+    {
+      "kind": "agent",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0x384b93ad214c0bcbaf8df418b7a64f014ac958c4e4b11fa1ed6afd183fdaddc2",
+      "payer": "0x9920A328710BC87c31e79926ff0d8EDE41c4C8dD",
+      "amount": "10000",
+      "payTx": "0x61556701bf701a8e8c035c6b27be16c609eadede62c8b299d6576665d5991836"
+    }
+  ],
+  "receipt": "http://localhost:3400/receipt/0x6E7B23F446965d195583811Ae56045bcCf876FEa/0xdc2266036f17a8352299adf1a2f777abc35872fb5bb11d8f16b2561643fba64f"
+}

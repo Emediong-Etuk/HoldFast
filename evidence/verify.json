@@ -1,0 +1,112 @@
+{
+  "at": "2026-12-10T13:03:20.559Z",
+  "rpc": "https://rpc-test.qday.info",
+  "chainId": 44005,
+  "escrow": "0xc25d924544cde3541abd5119cf7dd21cf7b68da0",
+  "head": "5351565",
+  "finality": {
+    "verifiedBatch": "717729",
+    "consolidatedBlock": "5327996",
+    "evidence": [
+      {
+        "method": "eth_blockNumber",
+        "params": [],
+        "result": "0x51a88d",
+        "at": "2026-12-10T13:03:03.595Z"
+      },
+      {
+        "method": "zkevm_batchNumber",
+        "params": [],
+        "result": "0xaffde",
+        "at": "2026-12-10T13:03:03.595Z"
+      },
+      {
+        "method": "zkevm_virtualBatchNumber",
+        "params": [],
+        "result": "0xaf832",
+        "at": "2026-12-10T13:03:03.595Z"
+      },
+      {
+        "method": "zkevm_verifiedBatchNumber",
+        "params": [],
+        "result": "0xaf3a1",
+        "at": "2026-12-10T13:03:03.595Z"
+      },
+      {
+        "method": "zkevm_consolidatedBlockNumber",
+        "params": [],
+        "result": "0x514c7c",
+        "at": "2026-12-10T13:03:03.595Z"
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "finalized",
+          false
+        ],
+        "result": {
+          "baseFeePerGas": "0x7",
+          "difficulty": "0x0",
+          "extraData": "0x",
+          "gasLimit": "0x1c9c380",
+          "gasUsed": "0x2095aa",
+          "hash": "0x6b9cf979d7eeda0fc37f650591983620b9c1d8e5023a8680ecb519be96d90b4e",
+          "logsBloom": "0x000000000004800020400000040000000000000000000080000040000000001008000000140004000000000002000000000101000000000000100008420000000000010090000000000000900000000000000000000000000000008014040000000100000000380000000200000000000000200000000100080000004000000000000000000000808008000000200008000000000008000000140000000400200000018000a00400040000000020000000000000000002a0000000000000000004000200000000024188000000010000002400000010800000808000200140002000000041010280001000008000000000100040000020020000920000000000",
+          "miner": "0x6476bbb1f3b8591e55990096a0e0588b9417f188",
+          "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "nonce": "0x0000000000000000",
+          "number": "0x514c7c",
+          "parentHash": "0x612a996a40e9d5ceb91ba5faf655de1ccfe616979fa312e7a35868aaeb3a2ab8",
+          "receiptsRoot": "0x04758b5f974deb0235c45ad1e056e4a8ebf1bb07cc8333e70a73d58f45eafc4f",
+          "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+          "size": "0x1147",
+          "stateRoot": "0x666012a371893bdb99cd6cc08e15a6289e4876e48847d8393b12a8bfc1208efe",
+          "timestamp": "0x6b1a0397",
+          "totalDifficulty": "0x0",
+          "transactions": [
+            "0x3a2abe5c495ad018b701e53a83d7089b2926ed5f43061f8a46f6140f1fb0dd04",
+            "0x70d9e71426a68393ebcd7418075f8869f416f858bb3f3b11af343181143a14ec"
+          ],
+          "transactionsRoot": "0x464e5289356c74559db2de63d3ca2589158df79c3bbf54a92eed40b43108575c",
+          "uncles": [],
+          "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+        },
+        "at": "2026-12-10T13:03:03.595Z"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "bytecode",
+      "ok": true,
+      "detail": "identical (immutables masked); compiler 0.8.24+commit.e11b9ed9; 10265 bytes"
+    },
+    {
+      "name": "no admin, pause, upgrade or sweep",
+      "ok": true,
+      "detail": "27 functions: DOMAIN_SEPARATOR, MAX_MIN_HOLD, PUBLIC_SETTLE_DELAY, QUOTE_TYPEHASH, SET_POLICY_TYPEHASH, STAGE_VERIFIED, STAGE_VIRTUALIZED, authorizationNonce, cancelQuote, eip712Domain, isQuoteCancelled, pay, payWithAuthorization, paymentOf, policyDigest, policyNonce, policyOf, quoteDigest, refund, setPolicy, setPolicyWithSig, settle, settleMany, token, totalUnsettled, unsettledByPayer, unsettledOf; EIP-1967 impl slot empty, admin slot empty"
+    },
+    {
+      "name": "token is tUSD8",
+      "ok": true,
+      "detail": "token() = 0x456569838f1d43009A91ebA4263147Afd7233483"
+    },
+    {
+      "name": "conservation",
+      "ok": true,
+      "detail": "blocks 5350340–5351565: 42 events; ΣPaid 390000 − ΣSettled 0 − ΣRefunded 10000 = 380000; totalUnsettled() 380000; tUSD8 held 380000 (base units, 6 decimals)"
+    },
+    {
+      "name": "settled only after verified",
+      "ok": true,
+      "detail": "0 Settled events; 0 verified before settle, 0 by the 24h rule; verified batch now 717729, consolidated block 5327996"
+    },
+    {
+      "name": "evidence transactions",
+      "ok": true,
+      "detail": "62 transactions in docs/EVIDENCE.md; all mined with status 1"
+    }
+  ],
+  "settled": [],
+  "ok": true
+}

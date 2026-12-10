@@ -73,16 +73,24 @@ export function ProofClient() {
         <Card>
           <CardTitle>Latest live smoke test</CardTitle>
           {p?.latestSmoke?.steps ? (
-            <ul className="mt-3 space-y-1.5 text-sm">
-              {p.latestSmoke.steps.map((s) => (
-                <li key={s.name} className="flex items-center gap-2">
-                  {s.ok ? <CheckCircle2 className="size-4 text-final" /> : <CircleDashed className="size-4 text-alarm" />}
-                  <span className="flex-1">{s.name}</span>
-                  {s.txHash && <TxLink hash={s.txHash} />}
-                </li>
-              ))}
-              <CardHint className="pt-1">Run at {p.latestSmoke.at}.</CardHint>
-            </ul>
+            <>
+              <p className="mt-2 text-sm">
+                {p.latestSmoke.ok ? <Badge tone="final">passed</Badge> : <Badge tone="alarm">failed</Badge>}{" "}
+                <span className="text-muted">
+                  {p.latestSmoke.steps.filter((s) => s.ok).length} of {p.latestSmoke.steps.length} steps passed · run at {p.latestSmoke.at}
+                </span>
+              </p>
+              <ul tabIndex={0} aria-label="Smoke test steps" className="mt-3 max-h-96 space-y-1.5 overflow-auto text-sm">
+                {p.latestSmoke.steps.map((s, i) => (
+                  <li key={`${i}-${s.name}`} className="flex flex-wrap items-center gap-x-2">
+                    {s.ok ? <CheckCircle2 className="size-4 text-final" aria-label="passed" /> : <CircleDashed className="size-4 text-alarm" aria-label="failed" />}
+                    <span className="flex-1">{s.name}</span>
+                    {s.txHash && <TxLink hash={s.txHash} />}
+                    {!s.ok && s.detail && <span className="w-full pl-6 text-xs text-alarm">{s.detail}</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <CardHint className="mt-2">No smoke run recorded yet.</CardHint>
           )}

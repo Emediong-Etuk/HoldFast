@@ -29,6 +29,7 @@ import {
   SsrfError,
   verifyWebhook,
 } from "../src";
+import { freshest, maxRead, simulateFresh } from "../src/sender";
 
 const MERCHANT = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 
@@ -225,5 +226,45 @@ describe("logs", () => {
     expect(out).not.toContain(ANVIL_KEYS[1].slice(2));
     expect(out).not.toContain("0xdead");
     expect(out).not.toContain("whsec_x");
+  });
+});
+
+describe("reads against an RPC pool of nodes at different heights", () => {
+  // Each call answers like a different node: some lag behind.
+  const pool = <T>(answers: Array<T | Error>) => {
+    let i = 0;
+    return async () => {
+      const a = answers[i++ % answers.length]!;
+      if (a instanceof Error) throw a;
+      return a;
+    };
+  };
+
+  it("maxRead takes the highest nonce, ignoring a failing node", async () => {
+    expect(await maxRead(pool<bigint>([4n, new Error("down"), 6n]))).toBe(6n);
+  });
+
+  it("freshest takes the most advanced payment state when one node lags", async () => {
+    const p = await freshest(pool([{ state: 0 }, { state: 1 }, { state: 0 }]), (x) => x.state, 3, 1);
+    expect(p.state).toBe(1);
+  });
+
+  it("freshest retries while every node still says unpaid, then sees the payment", async () => {
+    let calls = 0;
+    const read = async () => ({ state: ++calls > 3 ? 1 : 0 });
+    const p = await freshest(read, (x) => x.state, 3, 4, 1);
+    expect(p.state).toBe(1);
+    expect(calls).toBe(6);
+  });
+
+  it("freshest gives up after its tries and reports what the chain says (unpaid)", async () => {
+    const p = await freshest(async () => ({ state: 0 }), (x) => x.state, 2, 3, 1);
+    expect(p.state).toBe(0);
+  });
+
+  it("simulateFresh believes a revert only after repeated tries", async () => {
+    let n = 0;
+    await expect(simulateFresh(async () => { if (++n < 3) throw new Error("stale"); return "ok"; }, 3, 1)).resolves.toBe("ok");
+    await expect(simulateFresh(async () => { throw new Error("really reverts"); }, 2, 1)).rejects.toThrow("really reverts");
   });
 });

@@ -49,6 +49,23 @@ export async function maxRead(read: () => Promise<bigint>, n = 3): Promise<bigin
   return ok.reduce((a, b) => (b > a ? b : a));
 }
 
+/**
+ * The most advanced answer from a few parallel reads (by `rank`), retried while every node still answers
+ * rank 0. For monotonic on-chain records such as `paymentOf(...).state` (0 none, 1 paid, then final states).
+ */
+export async function freshest<T>(read: () => Promise<T>, rank: (t: T) => number, n = 3, tries = 4, delayMs = 1000): Promise<T> {
+  for (let i = 1; ; i++) {
+    const xs = (await Promise.all(Array.from({ length: n }, () => read().catch(() => null)))).filter((x): x is Awaited<T> => x !== null);
+    if (!xs.length) {
+      if (i >= tries) return read();
+    } else {
+      const best = xs.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+      if (rank(best) > 0 || i >= tries) return best;
+    }
+    await new Promise((r) => setTimeout(r, delayMs));
+  }
+}
+
 /** A revert from one lagging node is not the truth: retry a simulation before believing it. */
 export async function simulateFresh<T>(sim: () => Promise<T>, tries = 3, delayMs = 1500): Promise<T> {
   for (let i = 1; ; i++) {

@@ -9,8 +9,19 @@ const cl = await clients();
 log.info({ escrow: c.ESCROW_ADDRESS, chainId: c.CHAIN_ID, source: cl.source.name, keeper: cl.keeper?.account.address, once }, "keeper starting");
 
 let stopping = false;
-process.on("SIGTERM", () => (stopping = true));
-process.on("SIGINT", () => (stopping = true));
+const stop = (sig: string) => {
+  log.info({ sig }, "keeper stopping after this pass");
+  stopping = true;
+};
+process.on("SIGTERM", () => stop("SIGTERM"));
+process.on("SIGINT", () => stop("SIGINT"));
+// Never die silently: log, then exit non-zero so the supervisor (start-prod.mjs) restarts the container.
+for (const ev of ["uncaughtException", "unhandledRejection"] as const)
+  process.on(ev, (e) => {
+    log.fatal({ err: e instanceof Error ? e.message : String(e), ev }, "keeper crashed");
+    process.exit(1);
+  });
+process.on("exit", (code) => log.info({ code }, "keeper exit"));
 
 do {
   const t0 = Date.now();

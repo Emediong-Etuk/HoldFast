@@ -15,6 +15,7 @@ import { minAuthWindowSec } from "./stats";
 import { relayPay } from "./relayer";
 import { deliver } from "./delivery";
 import { getPayment } from "./indexer";
+import { freshest } from "./sender";
 import { goodFor } from "./goods";
 import { hit } from "./ratelimit";
 
@@ -96,19 +97,22 @@ export async function handlePayment(c: Config, cl: Clients, db: DB, topic: strin
   const receipt = `${c.PUBLIC_BASE_URL ?? ""}/receipt/${q.merchant}/${q.orderId}`;
   const base = { network: AEVUM_NETWORK, merchant: q.merchant, orderId: q.orderId, payer, receipt } as const;
 
-  let txHash: Hex | null = (getPayment(db, q.merchant, q.orderId)?.paidTx as Hex | undefined) ?? null;
-  let p = await cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [q.merchant, q.orderId] });
+  // The indexer may not have caught up yet; the relayer's own record of the authorization has the hash.
+  const relayed = () =>
+    (db.$client.prepare("SELECT tx_hash AS h FROM authorizations WHERE merchant=? AND order_id=?").get(q.merchant.toLowerCase(), q.orderId.toLowerCase()) as { h: Hex | null } | undefined)?.h ?? null;
+  let txHash: Hex | null = (getPayment(db, q.merchant, q.orderId)?.paidTx as Hex | undefined) ?? relayed();
+  // Aevum's RPC is a pool of nodes at different heights: take the most advanced answer (no wait on a first, unpaid call).
+  let p = await freshest(() => cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [q.merchant, q.orderId] }), (x) => x.state, 3, 1);
   if (p.state === 0) {
     try {
       txHash = (await relayPay(c, cl, db, sq, pp.authorization, { ipHash })).txHash;
     } catch (e) {
       if (!(e instanceof HoldfastError && e.code === "in_flight")) throw e;
-      const row = db.$client.prepare("SELECT tx_hash AS h FROM authorizations WHERE merchant=? AND order_id=?").get(q.merchant.toLowerCase(), q.orderId.toLowerCase()) as { h: Hex | null } | undefined;
-      txHash = row?.h ?? null;
+      txHash = relayed();
     }
     if (txHash) {
       await cl.pub.waitForTransactionReceipt({ hash: txHash, timeout: opts.receiptWaitMs ?? 12_000, pollingInterval: 500 }).catch(() => null);
-      p = await cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [q.merchant, q.orderId] });
+      p = await freshest(() => cl.pub.readContract({ address: c.ESCROW_ADDRESS, abi: holdfastEscrowAbi, functionName: "paymentOf", args: [q.merchant, q.orderId] }), (x) => x.state);
     }
     if (p.state === 0) return { status: 202, retryAfterSec: 3, response: { success: true, txHash, stage: "SUBMITTED", tier: "pending", etaSec: null, ...base } };
   } else if (!hit(db, `agent:poll:${ipHash}`, 60, 60)) {
