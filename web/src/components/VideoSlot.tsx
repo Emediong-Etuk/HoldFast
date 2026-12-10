@@ -17,7 +17,8 @@ export function VideoSlot({ src, title, fallbackUrl }: { src: string; title: str
       {ok ? (
         <video controls preload="metadata" className="aspect-video w-full bg-ink-950" poster={src.replace(/\.mp4$/, ".jpg")}>
           <source src={src} type="video/mp4" />
-          <track kind="captions" src={src.replace(/\.mp4$/, ".vtt")} srcLang="en" label="English" default />
+          {/* Captions are burned into the picture; the track stays for players and tools that read it, off by default. */}
+          <track kind="captions" src={src.replace(/\.mp4$/, ".vtt")} srcLang="en" label="English" />
         </video>
       ) : (
         <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-muted">

@@ -14,11 +14,11 @@ Until then, it can still be rolled back.
 
 4
 00:00:11.900 --> 00:00:17.100
-We measured that gap on the Aevum testnet: about eighty-three minutes on a normal day.
+We measured that gap on the Aevum testnet: about 83 minutes on a normal day.
 
 5
 00:00:17.500 --> 00:00:22.540
-As we recorded this, the verifier had been stalled for over seventeen hours.
+As we recorded this, the verifier had been stalled for over 17 hours.
 
 6
 00:00:22.780 --> 00:00:26.620
@@ -110,7 +110,7 @@ The escrow has no owner, no admin and no upgrade path.
 
 28
 00:02:12.300 --> 00:02:16.300
-If our keeper disappears, anyone can settle after twenty-four hours.
+If our keeper disappears, anyone can settle after 24 hours.
 
 29
 00:02:16.780 --> 00:02:22.700

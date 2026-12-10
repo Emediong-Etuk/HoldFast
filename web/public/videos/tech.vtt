@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:02.340
+Holdfast has four parts.
+
+2
+00:00:02.540 --> 00:00:04.500
+A contract with no admin.
+
+3
+00:00:04.700 --> 00:00:11.620
+A web app that signs quotes, relays gasless payments and serves an HTTP 402 rail for agents.
+
+4
+00:00:11.820 --> 00:00:15.500
+A keeper that indexes, settles and watches for rollbacks.
+
+5
+00:00:15.660 --> 00:00:20.780
+And a finality library over Aevum's zkevm RPC methods.
+
+6
+00:00:21.700 --> 00:00:24.940
+A merchant signs an EIP-712 quote.
+
+7
+00:00:25.220 --> 00:00:31.700
+The buyer signs a tUSD8 receive-with-authorization to the escrow, for exactly that amount.
+
+8
+00:00:31.940 --> 00:00:35.860
+Its nonce is derived from the escrow, the merchant and the order,
+
+9
+00:00:35.940 --> 00:00:41.700
+so an order can be paid at most once, and the same signature can be re-submitted after a rollback.
+
+10
+00:00:42.600 --> 00:00:47.000
+The states are QDay's own: Paid, Settled and Refunded.
+
+11
+00:00:47.400 --> 00:00:54.040
+Before 24 hours, only the merchant or their policy keeper can settle, and only after the hold.
+
+12
+00:00:54.200 --> 00:00:55.920
+After that, anyone can.
+
+13
+00:00:56.120 --> 00:00:59.000
+Either way, the money goes only to the merchant.
+
+14
+00:00:59.900 --> 00:01:02.220
+Verified is never a guess.
+
+15
+00:01:02.460 --> 00:01:10.060
+Aevum's RPC must report the block as consolidated, and the block must be at or below the consolidated frontier.
+
+16
+00:01:10.540 --> 00:01:14.940
+If a reply is missing or inconsistent, the stage does not move.
+
+17
+00:01:15.800 --> 00:01:19.760
+In the chaos test, we roll the chain back after a payment.
+
+18
+00:01:20.040 --> 00:01:25.320
+The keeper sees it as reorged, the watchtower re-submits the payer's original signature,
+
+19
+00:01:25.400 --> 00:01:29.000
+and the order is paid again and settled exactly once.
+
+20
+00:01:29.900 --> 00:01:34.620
+This is a real gasless payment on Aevum testnet, sent through the live site.
+
+21
+00:01:35.100 --> 00:01:40.940
+Our relayer paid the gas, and the tUSD8 went into the escrow, not to the merchant.
+
+22
+00:01:41.800 --> 00:01:44.760
+pnpm verify needs no keys.
+
+23
+00:01:45.080 --> 00:01:48.920
+It checks the deployed bytecode and that there is no admin function,
+
+24
+00:01:49.000 --> 00:01:54.920
+then replays every event: funds conserved, and nothing settled before its batch was verified.
+
+25
+00:01:55.400 --> 00:01:59.720
+Today it counts zero settles, because Aevum's verifier is stalled.
+
+26
+00:02:00.600 --> 00:02:07.840
+75 contract tests, with fuzzing at 10,000 runs, invariant tests, and full branch coverage.
+
+27
+00:02:08.120 --> 00:02:16.360
+153 TypeScript tests, 22 end-to-end browser tests, and Slither with no high or medium findings.
+
+28
+00:02:17.300 --> 00:02:19.620
+And the limits, stated plainly.
+
+29
+00:02:19.860 --> 00:02:26.780
+The contract cannot see finality, so the verified batch passed to settle is a claim that we audit off-chain.
+
+30
+00:02:26.980 --> 00:02:34.660
+And Holdfast stops at Verified: the commitment to Abelian's proof-of-work chain isn't visible from the L2 RPC.
+
+31
+00:02:35.600 --> 00:02:36.800
+Holdfast.
+
+32
+00:02:36.880 --> 00:02:41.440
+The code, the evidence and every transaction are in the repository.
+

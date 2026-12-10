@@ -6,8 +6,8 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 
 - [ ] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`. Make it public and merge the work branch to `main` so the GHCR image builds.
 - [x] Live URL: https://holdfast-bny6.onrender.com ; `/api/health` returned `ok: true` on 2026-12-10, and a payment through it is in `evidence/smoke-2026-12-10T18-02-40-478Z.json`.
-- [x] Demo video: `web/public/videos/pitch.mp4` (2:29), playing on `/` and `/proof` once deployed. Still to do: upload it (YouTube unlisted is fine) and paste the link here.
-- [ ] Technical video: `tech.mp4` (≤ 3:00).
+- [x] Demo video: `web/public/videos/pitch.mp4` (2:29), voiced, captions burned in, playing on `/` and `/proof`. Still to do: upload it (YouTube unlisted is fine) and paste the link here.
+- [x] Technical video: `web/public/videos/tech.mp4` (2:42), voiced, captions burned in. Still to do: upload it and paste the link here.
 - [ ] Track: **Decentralized Payments**.
 - [ ] Description fields: problem, architecture, core workflows and technologies (drafts below).
 - [ ] Contract address and transaction links as evidence of Aevum use (below and in `docs/EVIDENCE.md`).
