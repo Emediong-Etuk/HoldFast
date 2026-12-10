@@ -3,7 +3,7 @@
  *  1. index escrow events (verified checkpoint + re-read above it)
  *  2. advance payment stages; queue webhooks for each change
  *  3. settle: for every Paid order whose merchant names our keeper, once its stage reaches
- *     policy.settleStage and now >= releaseAfter — grouped per merchant into settleMany, re-read on chain,
+ *     policy.settleStage and chain time >= releaseAfter — grouped per merchant into settleMany, re-read on chain,
  *     simulated, legacy tx, passing the observed verifiedBatch
  *  4. watchtower: re-submit the identical signed authorization for relayed payments that were
  *     REORGED or DROPPED, while the order is unpaid and validBefore has not passed
@@ -163,10 +163,19 @@ export async function runPass(c: Config, cl: Clients, db: DB, o: PassOptions = {
 export async function settleDue(c: Config, cl: Clients, db: DB, chain: ChainStatus, nowMs: number) {
   const keeper = cl.keeper!;
   const me = keeper.account.address.toLowerCase();
-  const nowSec = Math.floor(nowMs / 1000);
   const rows = db.$client
     .prepare("SELECT merchant, order_id AS orderId, paid_block AS paidBlock, release_after AS releaseAfter, stage FROM payments WHERE state = 'Paid'")
     .all() as Array<{ merchant: string; orderId: string; paidBlock: number; releaseAfter: number; stage: string }>;
+  if (!rows.length) return [];
+  // The contract checks releaseAfter against block.timestamp, which can run ahead of this machine's clock
+  // (a chain mints at least +1 s per block). Use the later of the two so a due order is not skipped.
+  let nowSec = Math.floor(nowMs / 1000);
+  try {
+    const head = await cl.pub.getBlock({ blockTag: "latest" });
+    nowSec = Math.max(nowSec, Number(head.timestamp));
+  } catch {
+    /* wall clock only; the simulation below still guards a settle that is too early */
+  }
   const byMerchant = new Map<string, string[]>();
   const policyCache = new Map<string, { keeper: string; settleStage: number }>();
   for (const r of rows) {

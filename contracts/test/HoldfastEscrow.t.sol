@@ -859,8 +859,10 @@ contract HoldfastEscrowTest is Test {
         vm.prank(merchant);
         escrow.setPolicy(_policy(keeper, hold));
         _payApprove(_quote(ORDER, amount, address(0)));
-        uint256 paidAt = block.timestamp;
-        vm.warp(block.timestamp + waitSec);
+        // vm.getBlockTimestamp(): under via-ir (coverage --ir-minimum) a cached block.timestamp read can
+        // return the warped value.
+        uint256 paidAt = vm.getBlockTimestamp();
+        vm.warp(paidAt + waitSec);
         address caller = byKeeper ? keeper : merchant;
         vm.prank(caller);
         if (waitSec < hold) {
