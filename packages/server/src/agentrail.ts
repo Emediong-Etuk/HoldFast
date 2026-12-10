@@ -122,7 +122,7 @@ export async function handlePayment(c: Config, cl: Clients, db: DB, topic: strin
   const d = await deliver(c, cl, db, q.merchant, q.orderId, payer, pp.deliverSignature, ipHash);
   if (!d.deliver) {
     const retry = Math.min(600, Math.max(15, Math.round((d.etaSec ?? 60) / 4)));
-    return { status: 202, retryAfterSec: retry, response: { success: true, txHash, stage: d.stage, tier: "pending", etaSec: d.etaSec, ...base } };
+    return { status: 202, retryAfterSec: retry, response: { success: true, txHash, stage: d.stage, tier: "pending", etaSec: d.etaSec, hold: d.explain, ...base } };
   }
   const data = await goodFor(c, cl, db, t.product, d.token, payer);
   return { status: 200, data, response: { success: true, txHash, stage: d.stage, tier: d.tier, etaSec: 0, ...base } };

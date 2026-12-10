@@ -13,7 +13,7 @@ export type AgentEvent =
   | { type: "refused"; reasons: string[] }
   | { type: "signed"; validBefore: string }
   | { type: "paid"; txHash: string | null; stage: string; tier: string }
-  | { type: "waiting"; stage: string; etaSec: number | null; retryAfterSec: number }
+  | { type: "waiting"; stage: string; etaSec: number | null; retryAfterSec: number; hold?: string }
   | { type: "delivered"; stage: string; tier: string; txHash: string | null; bytes: number }
   | { type: "rejected"; error: string }
   | { type: "error"; message: string };
@@ -125,7 +125,7 @@ export async function paidFetch(url: string, o: PaidFetchOptions): Promise<PaidF
     }
     if (res.status === 202) {
       const ra = Math.min(maxRetry, Math.max(1, Number(res.headers.get("retry-after") ?? "15") || 15));
-      emit({ type: "waiting", stage: pr?.stage ?? "?", etaSec: pr?.etaSec ?? null, retryAfterSec: ra });
+      emit({ type: "waiting", stage: pr?.stage ?? "?", etaSec: pr?.etaSec ?? null, retryAfterSec: ra, hold: pr?.hold });
       if (Date.now() - start + ra * 1000 > maxWait) return { ok: false, reason: "timeout", detail: `still ${pr?.stage ?? "waiting"}; follow ${pr?.receipt ?? "the receipt"}`, payment: last };
       await sleep(ra * 1000);
       continue;

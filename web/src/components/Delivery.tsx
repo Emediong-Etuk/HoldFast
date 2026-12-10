@@ -15,6 +15,8 @@ interface Decision {
   etaSec?: number | null;
   amount: string;
   policy?: { instantDeliveryMax: string; maxUnsettledPerPayer: string };
+  /** The server's one-sentence reason for holding (over the instant cap, or the payer over its unsettled cap). */
+  explain?: string;
   good?: { kind: string; licenseKey?: string; report?: unknown; csv?: string; rows?: number; token?: string };
 }
 
@@ -58,7 +60,8 @@ export function Delivery({ merchant, orderId, signer, stage }: { merchant: strin
         <div className="flex gap-3 rounded-xl border border-soft-line bg-soft-bg p-3 text-sm text-soft-2">
           <Lock className="mt-0.5 size-4 shrink-0" />
           <p>
-            Held until <strong>Settled</strong>. This order ({tusd8(d.amount)} tUSD8) is above the merchant&apos;s instant limit of {tusd8(d.policy?.instantDeliveryMax)} tUSD8, set on-chain. Current
+            Held until <strong>Settled</strong>.{" "}
+            {d.explain ?? `This order (${tusd8(d.amount)} tUSD8) is above the merchant's instant limit of ${tusd8(d.policy?.instantDeliveryMax)} tUSD8, set on-chain.`} Current
             stage: {d.stage}. Estimated wait: {dur(d.etaSec)}. Your money is safe in escrow meanwhile; you can close this page and come back to the receipt.
           </p>
         </div>

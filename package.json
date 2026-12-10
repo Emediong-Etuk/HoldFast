@@ -39,7 +39,8 @@
     "record:demo": "tsx scripts/record-demo.ts",
     "build:keeper": "esbuild keeper/src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=keeper/dist/keeper.mjs --external:better-sqlite3 --external:bufferutil --external:utf-8-validate --legal-comments=none --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\"",
     "evidence:sync": "tsx scripts/evidence-sync.ts",
-    "block-time": "tsx scripts/block-time.ts"
+    "block-time": "tsx scripts/block-time.ts",
+    "fund:agent": "tsx scripts/fund-agent.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

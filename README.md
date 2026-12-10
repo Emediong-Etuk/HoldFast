@@ -14,10 +14,10 @@ Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 
 No wallet, key or funds needed. The first visit can take about a minute while Render's free plan wakes up.
 
-1. **Do:** open [/try](https://holdfast-bny6.onrender.com/try), keep the chain-pulse report (0.01 tUSD8), press **Create a demo wallet in this tab**, then **Get 0.01 demo tUSD8**, then pay in step 3. **See:** the drip and the payment, each an explorer link, and the report delivered at **Paid**, because 0.01 is under the merchant's on-chain instant-delivery cap of 0.05.
+1. **Do:** open [/try](https://holdfast-bny6.onrender.com/try), keep the chain-pulse report (0.01 tUSD8), press **Create a demo wallet in this tab**, then **Get 0.01 demo tUSD8**, then **Sign & pay 0.01 tUSD8**, then **Collect my purchase** under the ladder. **See:** the drip and the payment, each an explorer link, and the report delivered at **Paid** ("instant tier"), because 0.01 is under the merchant's on-chain instant-delivery cap of 0.05. On 2026-12-10 the drip arrived in 11 s and the payment was Paid 2 s later.
 2. **Do:** press **Open the receipt**. **See:** the ladder Paid → Batched → Posted to L1 → Verified → Settled, each reached stage with the RPC call and result that proves it. On testnet it stops before Verified for now: Aevum's verifier has been stalled since 01:42 UTC on 2026-12-10, so nothing is shown as Settled.
-3. **Do:** go back and buy the pro dataset (0.50 tUSD8). **See:** it is paid but not delivered. It is above the cap, so it waits for Settled.
-4. **Do:** open [/agents](https://holdfast-bny6.onrender.com/agents) and press **3 × pulse (0.01)**. **See:** an agent paying over HTTP 402, and the list of hostile 402s it refuses without signing; each is a test in `agent/test/agent.test.ts`.
+3. **Do:** press **New order**, pick **Pro dataset** (0.50 tUSD8), and pay the same way. The site sends one demo drip per network every 10 minutes, so either wait that long or switch to **My wallet**. **See:** **Collect my purchase** answers that 0.50 is above the instant-delivery cap, so it is delivered at Settled.
+4. **Do:** open [/agents](https://holdfast-bny6.onrender.com/agents) and press **3 × pulse (0.01)**. **See:** the agent checks the 402, signs locally and pays into the escrow, and the list of hostile 402s it refuses without signing; each is a test in `agent/test/agent.test.ts`. While Aevum's verifier is stalled, the demo agent's unsettled total is over the merchant's per-payer cap of 0.20 tUSD8, so its calls are held for Settled and the log says so. That is the exposure limit at work; a fresh payer under the cap is served at Paid, as in step 1.
 5. **Do:** `curl -i https://holdfast-bny6.onrender.com/api/agent/data/pulse`. **See:** `402` with `scheme: "holdfast-exact"`, a merchant-signed quote and the merchant's on-chain policy.
 6. **Do:** open [/proof](https://holdfast-bny6.onrender.com/proof). **See:** every real payment and its stage, the latest smoke run, the test counts and both videos.
 7. **Do:** clone, then `pnpm install && pnpm verify` (section 4b). **See:** `ALL CHECKS PASSED` against testnet with no keys: no admin surface, funds conserved, nothing settled before Verified, every evidence transaction mined.
@@ -195,6 +195,8 @@ The escrow has **no owner, admin, pause, upgrade or sweep function**. Funds leav
 ## 6. Proof of deployment
 
 Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Scripts log their own transactions as they send them. `pnpm evidence:sync` reads the escrow's events from chain and adds any escrow transaction not yet listed, such as payments made through the live site; it added 4 on 2026-12-10. Drips the site sends to visitors' burners are not listed. Testnet smoke runs are in `evidence/smoke-*.json`.
+
+Counts as of 2026-12-10 22:40 UTC. The live site keeps adding payments; `pnpm evidence:sync` brings EVIDENCE.md up to date.
 
 | Type | Count | Example |
 | --- | --- | --- |

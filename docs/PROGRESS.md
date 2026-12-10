@@ -27,6 +27,12 @@ Updated after each phase. Evidence links point at files in this repository.
   - Block time quoted with dates (`pnpm block-time`).
   - Tests: 75 contracts, 156 Vitest, 23 e2e.
 
+- **Second judge review, walked on the live site (2026-12-10, 23:00 UTC).**
+  - Steps 1, 3 and 4 of "Judges, start here" are rewritten from the walk. Step 1 now includes **Collect my purchase**. Step 3 mentions the 10-minute drip limit. Step 4 says why the agent is held.
+  - Held deliveries now say why they are held.
+  - The demo agent was funded with 2.0 tUSD8 from the merchant (`0x3c1278bf…`, block 5,368,712), leaving the agent at 2.03 and the merchant at 2.00.
+  - The live halt banner fired during a real Aevum pause at 23:14 UTC (`halted: true`, head 148 s old).
+
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).

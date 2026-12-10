@@ -20,7 +20,20 @@ import { freshest, maxRead } from "./sender";
 
 export type DeliveryDecision =
   | { deliver: true; tier: "instant" | "settled"; token: string; amount: string; payer: Address; stage: string }
-  | { deliver: false; reason: "await_settled"; stage: string; etaSec: number | null; amount: string; payer: Address; policy: Record<string, string | number> };
+  | {
+      deliver: false;
+      reason: "await_settled";
+      /** Why it waits: the amount is over the instant cap, or this payer already has too much unsettled with the merchant. */
+      why: "amount_over_instant_max" | "payer_over_unsettled_cap";
+      /** One plain sentence for buyers and agents. */
+      explain: string;
+      unsettledByPayer: string;
+      stage: string;
+      etaSec: number | null;
+      amount: string;
+      payer: Address;
+      policy: Record<string, string | number>;
+    };
 
 /** Exposure lost to cancelled-in-window authorizations, counted against the payer (set by the watchtower). */
 export function knownLoss(db: DB, merchant: string, payer: string): bigint {
@@ -80,9 +93,16 @@ export async function deliver(
   const stage = p.state === 2 && verified ? "SETTLED" : verified ? "VERIFIED" : (row?.stage ?? "PAID");
   if (d === "wait") {
     const stats = statsFromDb(db, 24 * 3600_000);
+    const t = (x: bigint) => (Number(x) / 1e6).toFixed(2);
+    const overAmount = p.amount > policy.instantDeliveryMax;
     return {
       deliver: false,
       reason: "await_settled",
+      why: overAmount ? "amount_over_instant_max" : "payer_over_unsettled_cap",
+      explain: overAmount
+        ? `${t(p.amount)} tUSD8 is above the merchant's instant-delivery cap of ${t(policy.instantDeliveryMax)}, so it is delivered at Settled.`
+        : `This payer already has ${t(unsettled)} tUSD8 unsettled with the merchant, over its per-payer cap of ${t(policy.maxUnsettledPerPayer)}, so delivery waits for Settled until earlier payments settle.`,
+      unsettledByPayer: unsettled.toString(),
       stage,
       etaSec: etaToVerifiedSec(Number(p.paidAt), stats),
       amount: p.amount.toString(),

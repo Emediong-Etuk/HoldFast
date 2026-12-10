@@ -146,6 +146,9 @@ describe("agent rail", () => {
     expect(r.payment?.tier).toBe("settled");
     expect((r.data as { kind: string }).kind).toBe("dataset");
     expect(events.filter((e) => e.type === "waiting").length).toBeGreaterThanOrEqual(2);
+    // Each 202 says why it is held, so neither a person nor an agent has to guess.
+    const held = events.find((e) => e.type === "waiting" && e.stage !== "SUBMITTED") as { hold?: string } | undefined;
+    expect(held?.hold).toMatch(/0\.50 tUSD8 is above the merchant's instant-delivery cap of 0\.\d\d, so it is delivered at Settled/);
     expect(events.filter((e) => e.type === "paid").length).toBe(1);
     expect(budget.spent).toBe(500_000n);
   });

@@ -31,7 +31,7 @@ function fmt(e: AgentEvent): string {
     case "refused": return `✗ refused to pay:\n    - ${e.reasons.join("\n    - ")}`;
     case "signed": return `✎ signed EIP-3009 locally (valid until ${new Date(Number(e.validBefore) * 1000).toISOString()})`;
     case "paid": return `● paid  tx ${e.txHash ?? "(pending)"}  stage ${e.stage}`;
-    case "waiting": return `… ${e.stage}: waiting for Settled (eta ${e.etaSec ?? "?"} s), retry in ${e.retryAfterSec} s`;
+    case "waiting": return `… ${e.stage}: waiting for Settled (eta ${e.etaSec ?? "?"} s), retry in ${e.retryAfterSec} s${e.hold ? `\n    why: ${e.hold}` : ""}`;
     case "delivered": return `✓ delivered at ${e.stage} (${e.tier})  ${e.bytes} bytes`;
     case "rejected": return `✗ server rejected the payment: ${e.error}`;
     case "error": return `✗ ${e.message}`;

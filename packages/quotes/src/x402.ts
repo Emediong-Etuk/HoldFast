@@ -92,5 +92,7 @@ export const PaymentResponseSchema = z.object({
   tier: z.enum(["instant", "settled", "pending"]),
   etaSec: z.number().nullable(),
   receipt: z.string().max(300),
+  /** While held (202): why delivery waits for Settled, in one sentence. */
+  hold: z.string().max(300).optional(),
 });
 export type PaymentResponse = z.output<typeof PaymentResponseSchema>;

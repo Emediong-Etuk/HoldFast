@@ -21,7 +21,7 @@ function line(e: Ev): { text: string; tone: string; tx?: string } {
     case "refused": return { text: `✗ refused: ${(e.reasons as string[]).join("; ")}`, tone: "text-alarm" };
     case "signed": return { text: "✎ checks passed (payee, chain, token, nonce, price, budget) → signed EIP-3009 locally", tone: "text-fg-2" };
     case "paid": return { text: `● Paid, in escrow (${e.stage})`, tone: "text-soft-2", tx: String(e.txHash ?? "") };
-    case "waiting": return { text: `… held until Settled; stage ${e.stage}, retry in ${e.retryAfterSec}s`, tone: "text-soft-2" };
+    case "waiting": return { text: `… held until Settled; stage ${e.stage}, retry in ${e.retryAfterSec}s${e.hold ? ` · ${e.hold}` : ""}`, tone: "text-soft-2" };
     case "delivered": return { text: `✓ 200 OK at ${e.stage} (${e.tier}), ${e.bytes} bytes`, tone: "text-final-2", tx: String(e.txHash ?? "") };
     case "result": return e.ok ? { text: `  ${String(e.preview).slice(0, 160)}…`, tone: "text-muted" } : { text: `stopped: ${e.reason} ${e.detail}`, tone: "text-alarm" };
     case "rejected": return { text: `✗ server rejected: ${e.error}`, tone: "text-alarm" };
@@ -83,7 +83,7 @@ export function AgentsClient() {
         <h1 className="mt-2 text-3xl font-semibold">Agents pay per call. Safely.</h1>
         <p className="mt-2 max-w-3xl text-fg-2">
           <code>GET /api/agent/data/pulse</code> answers <strong>402</strong> with a signed quote, the EIP-3009 typed data and the merchant&apos;s on-chain policy. The agent checks it against
-          values it pinned itself, signs locally, and retries with <code>X-PAYMENT</code>. Small calls are served at Paid; the dataset waits for Settled with <code>202 + Retry-After</code>.
+          values it pinned itself, signs locally, and retries with <code>X-PAYMENT</code>. Small calls are served at Paid while the payer&apos;s unsettled total stays under the merchant&apos;s per-payer cap; past the cap, and for the dataset, the call waits for Settled with <code>202 + Retry-After</code> and says why. While Aevum&apos;s verifier is stalled nothing settles, so a busy payer such as this demo agent reaches its cap and its calls are held: the exposure limit doing its job.
         </p>
       </div>
 
