@@ -1,5 +1,5 @@
 /**
- * pnpm test:report — run every suite and write TEST_REPORT.md + evidence/test-summary.json.
+ * pnpm test:report — run every suite and write docs/TEST_REPORT.md + evidence/test-summary.json.
  *
  *   pnpm test:report              contracts, coverage, slither, vitest, Playwright
  *   pnpm test:report --skip-e2e   reuse evidence/e2e-results.json instead of re-running Playwright
@@ -7,7 +7,7 @@
  * Nothing here is hand-written: every number comes from a tool's machine-readable output.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { commitSha, ROOT, writeEvidence } from "./lib/env";
 
@@ -48,7 +48,7 @@ for (const [suite, r] of Object.entries(forgeJson)) {
 }
 totals.contracts = { passed: fp, failed: ff, skipped: fs, ms: forge.ms };
 sections.push(
-  `## Contracts (Foundry)\n\n\`forge test --no-match-path 'test/fork/*'\` — ${fp} passed, ${ff} failed, ${fs} skipped (${fuzz} fuzz, ${inv} invariant).\n\n| Suite | Passed | Failed | Skipped |\n| --- | --- | --- | --- |\n${forgeRows.join("\n")}`,
+  `## Contracts (Foundry)\n\n\`forge test --no-match-path 'test/fork/*'\` — ${fp} passed, ${ff} failed, ${fs} skipped. ${fuzz} fuzz tests at 10,000 runs each and ${inv} invariant tests at 256 runs × depth 100 (\`contracts/foundry.toml\`).\n\n| Suite | Passed | Failed | Skipped |\n| --- | --- | --- | --- |\n${forgeRows.join("\n")}`,
 );
 
 console.log("forge coverage…");
@@ -85,6 +85,8 @@ try {
   /* keep default text */
 }
 sections.push(`### Static analysis (Slither)\n\n${slitherSummary}`);
+// Slither's crytic-compile rebuilds contracts/out without the test helpers the TypeScript suites deploy.
+run("forge", ["build"], resolve(ROOT, "contracts"));
 
 function readTriage(): Record<string, string> {
   const p = resolve(ROOT, "docs/slither-triage.json");
@@ -96,10 +98,14 @@ console.log("vitest…");
 const vjson = resolve(ROOT, "evidence/vitest-results.json");
 const vt = run(resolve(ROOT, "node_modules/.bin/vitest"), ["run", "--reporter=json", `--outputFile=${vjson}`]);
 const vres = existsSync(vjson)
-  ? (JSON.parse(readFileSync(vjson, "utf8")) as { numPassedTests: number; numFailedTests: number; numPendingTests: number; testResults: Array<{ name: string; assertionResults: Array<{ status: string }> }> })
+  ? (JSON.parse(readFileSync(vjson, "utf8")) as { numPassedTests: number; numFailedTests: number; numPendingTests: number; numFailedTestSuites: number; testResults: Array<{ name: string; status: string; message?: string; assertionResults: Array<{ status: string }> }> })
   : null;
 if (vres) {
-  totals.unit = { passed: vres.numPassedTests, failed: vres.numFailedTests, skipped: vres.numPendingTests, ms: vt.ms };
+  // A suite that fails to load reports its tests as skipped: count it as failed, never as green.
+  const broken = vres.testResults.filter((f) => f.status === "failed" && f.assertionResults.every((a) => a.status !== "failed"));
+  const brokenTests = broken.reduce((n, f) => n + f.assertionResults.length, 0);
+  totals.unit = { passed: vres.numPassedTests, failed: vres.numFailedTests + brokenTests, skipped: vres.numPendingTests - brokenTests, ms: vt.ms };
+  for (const f of broken) console.error(`suite failed to load: ${f.name}: ${f.message?.slice(0, 200)}`);
   const rows = vres.testResults.map((f) => {
     const n = f.name.replace(ROOT + "/", "");
     const p = f.assertionResults.filter((a) => a.status === "passed").length;
@@ -112,10 +118,16 @@ if (vres) {
 // ── Playwright ───────────────────────────────────────────────────────────────
 const ejson = resolve(ROOT, "evidence/e2e-results.json");
 let e2eMs = 0;
+let e2eRunFailed = false;
 if (!skipE2e) {
+  console.log("next build…");
+  const b = run(resolve(ROOT, "web/node_modules/.bin/next"), ["build"], resolve(ROOT, "web"));
+  if (b.code !== 0) console.error(b.out.slice(-2000));
   console.log("playwright…");
   const e = run(resolve(ROOT, "web/node_modules/.bin/playwright"), ["test", "--trace", "off"], resolve(ROOT, "web"));
   e2eMs = e.ms;
+  if (e.code !== 0) console.error(e.out.slice(-2000));
+  e2eRunFailed = e.code !== 0;
 }
 if (existsSync(ejson)) {
   type Spec = { title: string; tests: Array<{ projectName: string; results: Array<{ status: string }> }> };
@@ -127,7 +139,8 @@ if (existsSync(ejson)) {
     for (const c of s.suites ?? []) walk(c, file);
   };
   for (const s of j.suites) walk(s, s.title);
-  totals.e2e = { passed: j.stats.expected, failed: j.stats.unexpected, skipped: j.stats.skipped, ms: e2eMs || Math.round(j.stats.duration) };
+  // A run that never started (no tests) but exited non-zero is a failure, not "0 passed".
+  totals.e2e = { passed: j.stats.expected, failed: j.stats.unexpected || (e2eRunFailed && j.stats.expected === 0 ? 1 : 0), skipped: j.stats.skipped, ms: e2eMs || Math.round(j.stats.duration) };
   sections.push(
     `## End to end (Playwright + axe)\n\nThe production build against the local stack (anvil + AevumSim + keeper), each test its own visitor. ${j.stats.expected} passed, ${j.stats.unexpected} failed, ${j.stats.flaky} flaky, ${j.stats.skipped} skipped.\n\n| File | Test | Project | Result |\n| --- | --- | --- | --- |\n${rows.join("\n")}`,
   );
@@ -141,7 +154,7 @@ sections.push(
     verify
       ? `\`pnpm verify\` at ${verify.at}: **${verify.ok ? "all checks passed" : "FAILED"}**.\n\n| Check | Result | Detail |\n| --- | --- | --- |\n${verify.checks.map((c) => `| ${c.name} | ${c.ok === null ? "skip" : c.ok ? "pass" : "FAIL"} | ${c.detail.replace(/\|/g, "\\|").slice(0, 300)} |`).join("\n")}`
       : "No `evidence/verify.json` yet: run `pnpm verify` after deploying."
-  }\n\nTransactions: [docs/EVIDENCE.md](docs/EVIDENCE.md). Smoke runs: \`evidence/smoke-*.json\`.`,
+  }\n\nTransactions: [EVIDENCE.md](EVIDENCE.md). Smoke runs: \`evidence/smoke-*.json\`.`,
 );
 
 const commit = commitSha();
@@ -154,7 +167,8 @@ const head =
     .map(([k, t]) => `| ${k} | ${t.passed} | ${t.failed} | ${t.skipped} | ${(t.ms / 1000).toFixed(1)} s |`)
     .join("\n") +
   `\n\n**${sum.failed === 0 ? "All green" : `${sum.failed} failing`}.**\n`;
-writeFileSync(resolve(ROOT, "TEST_REPORT.md"), [head, ...sections].join("\n\n") + "\n");
+mkdirSync(resolve(ROOT, "docs"), { recursive: true });
+writeFileSync(resolve(ROOT, "docs/TEST_REPORT.md"), [head, ...sections].join("\n\n") + "\n");
 writeEvidence("test-summary.json", { generatedAt, commit, totals, coverage, verifyOk: verify?.ok ?? null });
-console.log(`TEST_REPORT.md written: ${JSON.stringify(totals)}`);
+console.log(`docs/TEST_REPORT.md written: ${JSON.stringify(totals)}`);
 process.exit(sum.failed ? 1 : 0);

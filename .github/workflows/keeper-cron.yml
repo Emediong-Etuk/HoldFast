@@ -1,0 +1,48 @@
+# Fallback keeper: one pass every 5 minutes, so verified payments still settle if the main keeper
+# (in the Railway container) is down. Settling is safe to repeat: settleMany skips orders that are
+# no longer Paid, and the contract itself enforces who may settle and when.
+# Needs repository secrets KEEPER_PRIVATE_KEY (the policy keeper; at most 2 tQDAY), ESCROW_ADDRESS,
+# ESCROW_DEPLOY_BLOCK. GitHub may delay scheduled runs; the 24h permissionless rule is the final backstop.
+name: keeper (fallback cron)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper-cron
+  cancel-in-progress: false
+
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.KEEPER_CRON_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter keeper...
+      - name: Restore the keeper's index
+        uses: actions/cache@v4
+        with:
+          path: keeper-data
+          key: keeper-data-${{ github.run_id }}
+          restore-keys: keeper-data-
+      - name: One keeper pass
+        env:
+          AEVUM_RPC_URL: https://rpc-test.qday.info
+          CHAIN_ID: "44005"
+          ESCROW_ADDRESS: ${{ secrets.ESCROW_ADDRESS }}
+          ESCROW_DEPLOY_BLOCK: ${{ secrets.ESCROW_DEPLOY_BLOCK }}
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          DATA_DIR: ${{ github.workspace }}/keeper-data
+          LOG_LEVEL: info
+        run: pnpm keeper:once

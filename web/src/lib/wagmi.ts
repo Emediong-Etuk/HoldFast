@@ -1,5 +1,8 @@
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
-import { injectedWallet, metaMaskWallet, rabbyWallet, walletConnectWallet } from "@rainbow-me/rainbowkit/wallets";
+// No vendor SDK connectors (MetaMask SDK, Coinbase SDK): they ship their own telemetry, and Holdfast
+// has no analytics. MetaMask, Rabby and every other extension connect through the injected (EIP-6963)
+// connector; phones connect through WalletConnect.
+import { injectedWallet, rabbyWallet, walletConnectWallet } from "@rainbow-me/rainbowkit/wallets";
 import { defineChain, type Chain } from "viem";
 import { createConfig, http } from "wagmi";
 import { aevumTestnet, localAnvil } from "@aevum-kit/aevum";
@@ -15,8 +18,7 @@ export function makeWagmiConfig(chain: Chain) {
   const connectors = connectorsForWallets(
     walletConnectProjectId
       ? [
-          { groupName: "Popular", wallets: [metaMaskWallet, rabbyWallet, walletConnectWallet] },
-          { groupName: "More", wallets: [injectedWallet] },
+          { groupName: "Popular", wallets: [injectedWallet, rabbyWallet, walletConnectWallet] },
         ]
       : [{ groupName: "Browser wallet", wallets: [injectedWallet] }],
     { appName: "Holdfast", projectId: walletConnectProjectId ?? "not-set" },

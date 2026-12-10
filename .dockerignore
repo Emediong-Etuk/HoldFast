@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+.git
+.secrets
+.env
+.env.*
+!.env.example
+data
+*.db
+*.db-*
+contracts/out
+contracts/cache
+contracts/broadcast
+web/test-results
+web/playwright-report

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 /** A 10-step guided tour across pages. Progress lives in sessionStorage so it survives navigation. */
 const STEPS: Array<{ path: string; el?: string; title: string; text: string }> = [
-  { path: "/", el: "#tour-hero", title: "Paid ≠ Settled", text: "On Aevum a block is soft for about an hour until validators verify its batch. Holdfast shows both states honestly." },
+  { path: "/", el: "#tour-hero", title: "Paid ≠ Settled", text: "On Aevum a block stays soft for about 80–95 minutes until validators verify its batch. Holdfast shows both states honestly." },
   { path: "/", el: "#tour-pill", title: "The soft zone, live", text: "How many blocks are above the verified frontier right now. Everything in amber can still be rolled back." },
   { path: "/try", el: "#tour-products", title: "A real store", text: "Three digital goods priced in tUSD8. A burner wallet is created in your browser; the key never leaves it." },
   { path: "/try", el: "#tour-pay", title: "Gasless checkout", text: "You sign an EIP-3009 authorization. Our relayer pays the gas; the money goes straight into a non-custodial escrow." },

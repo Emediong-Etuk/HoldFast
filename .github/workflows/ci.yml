@@ -2,10 +2,29 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the full history for secrets
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose --exit-code 1 .
+
   contracts:
     runs-on: ubuntu-latest
     steps:
@@ -22,22 +41,86 @@ jobs:
         run: cd contracts && forge build --sizes
       - name: Shanghai opcode check
         run: node tools/check-shanghai.mjs contracts/out
-      - name: Unit tests
+      - name: Unit, fuzz and invariant tests
         run: cd contracts && forge test --no-match-path 'test/fork/*' -vv
+      - name: Coverage
+        run: cd contracts && forge coverage --no-match-path 'test/fork/*' --report summary --ir-minimum
+      - name: Slither (fail on medium or high)
+        run: |
+          pip3 install --quiet slither-analyzer==0.11.3
+          cd contracts && slither src/HoldfastEscrow.sol --exclude-dependencies --filter-paths lib/ --fail-medium
       - name: Fork tests (real tUSD8 on Aevum)
-        # Uses the public RPC; skip with a failing network rather than block the PR.
+        # Uses the public RPC; a network outage should not block a PR.
         continue-on-error: true
         run: cd contracts && forge test --match-path 'test/fork/*' --fork-url https://rpc-test.qday.info -vv
 
-  web:
+  typescript:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: cd contracts && forge build
       - run: pnpm -r typecheck
+      - name: Vitest (packages, keeper, agent, sim, server on anvil)
+        run: pnpm test
       - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [typescript]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cd contracts && forge build
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web build
+      - name: Playwright + axe against the local stack (anvil + AevumSim + keeper)
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: evidence/e2e-results.json
+
+  image:
+    name: docker image (GHCR)
+    runs-on: ubuntu-latest
+    needs: [secrets, contracts, typescript]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/holdfast:latest
+            ghcr.io/${{ github.repository_owner }}/holdfast:${{ github.sha }}

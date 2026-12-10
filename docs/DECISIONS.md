@@ -1,0 +1,71 @@
+# Decisions
+
+Every non-obvious choice, why it was made, and what it costs. Newest last within each section.
+
+## Phase 0 and ground truth
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **Gate: GO.** `zkevm_*` is served and the verified frontier lags thousands of blocks behind the head. | `evidence/phase0.json`: every `zkevm_*` method answers; `safe` = `finalized` = `zkevm_consolidatedBlockNumber`, 4,096 blocks behind `latest` at probe time. | — |
+| **Lag sampler runs 150 min**, not 30. | The lag is about 80–95 min, so a 30-minute window cannot time even one block from head to Verified. | Phase 0 took longer than its 45-minute budget. |
+| **Verified = `zkevm_isBlockConsolidated(b)` AND `b ≤ zkevm_consolidatedBlockNumber` AND (when served) `b ≤ finalized`.** | Never claim more than every signal agrees on (Non-negotiable 5). | One extra batched call per check. |
+| **No QDay x402 facilitator integration.** | QDay docs say one exists on Aevum testnet but publish no endpoint or contract (checked Dec 2026). Holdfast settles through its own escrow on Aevum and says so in the README. | P2 stretch item dropped. |
+| **The problem sentence drops "none of the 115 Builder Challenge entries mention finality".** | We have not checked every entry, and every claim must link to evidence (Non-negotiable 4). The measured numbers come from `evidence/lag-*.json`. | A weaker sentence, but a true one. |
+| **The lag sampler stopped at 120 min** (the session's background-job limit), not 150. | 719 samples; 261 blocks were timed from head to Verified (p50 77 min, p95 96 min), enough for the problem sentence. | — |
+| **Node needs `NODE_USE_ENV_PROXY=1`** in this build container to reach the RPC. | The container's egress proxy; not needed on Railway or a laptop. | Documented in scripts that touch the RPC. |
+
+## Contract
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **Per-order EIP-3009 nonce = `keccak256(abi.encode(escrow, merchant, orderId))`** (`authorizationNonce`). | A relayer cannot reuse a payer's signature for another order, and the watchtower can re-submit the identical authorization after a rollback. | Payers sign one authorization per order. |
+| **`receiveWithAuthorization`, never `transferWithAuthorization`.** | Only the escrow (the `to`) can execute it, so a front-runner cannot turn the signature into a plain transfer. Proven on the real tUSD8 in `test_fork_frontRunIntoTransferImpossible`. | — |
+| **`settle` records the settler's `verifiedBatch` claim; the contract does not check it.** | Finality lives on L1/validators and is not readable from the EVM. The claim is audited off-chain by `pnpm verify` against `zkevm_*`. Stated as a limitation. | A merchant (its own funds) or its keeper could settle early; `pnpm verify` would flag it. |
+| **Anyone may settle 24 h after payment**; before that only the merchant or its policy keeper, and only after `releaseAfter`. | If our keeper and servers vanish, funds still reach the rightful merchant. | — |
+| **Policy (keeper, min hold, settle stage, instant max, per-payer cap) is on-chain and settable gaslessly** (`setPolicyWithSig`). | Merchants publish their delivery rules where buyers and agents can read them; merchants need no gas. | Exposure caps are advisory to delivery, not to payment: the contract never refuses a payment for exposure. |
+| **Balance-delta check on every pull** (`ExactAmountNotReceived`). | Fee-on-transfer and lying tokens are rejected (`test_feeOnTransferToken_rejected`, `test_lyingToken_rejected`). | — |
+| **Split the 3009 pull into a helper instead of `via-ir`.** | "Stack too deep" without changing the compiler pipeline the kit and the Shanghai check expect. | — |
+| **Mock token gained `cancelAuthorization`.** | Real FiatTokenV2 tUSD8 has it (fork test), and the cancel-in-window threat needs it in tests. | — |
+
+## Libraries, keeper, server
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **One SQLite file, derived state rebuilt from chain.** Stores only signed authorizations, webhook endpoints, delivery tokens, finality samples and rate-limit counters. | Brief. If the volume is lost, everything but stored authorizations rebuilds; the watchtower then covers only new payments. | Single instance. |
+| **Delivery for agents needs a `deliverSignature`** from the payer, separate from the 3009 signature. | The 3009 signature becomes public calldata once mined; anyone watching the chain could replay `X-PAYMENT` to collect the goods. Tested: "a watcher who copies the on-chain authorization cannot collect the data". | One more signature per call. |
+| **x402-like scheme name `holdfast-exact` on `aevum-testnet`**, not `exact` on a public network. | It is not interoperable with Coinbase's facilitator, and claiming the standard name would mislead. | Clients need our small client (`@holdfast/agent`) or the documented format. |
+| **Hostile-402 guard runs before any signing** and caps the body at 32 KiB. | The agent never signs from text it was sent; it checks chain, asset, payTo, escrow, merchant allowlist, amounts and the merchant signature against values pinned locally. | — |
+| **`:memory:` databases are never cached.** | Shared in-memory DBs broke test isolation. | — |
+| **`WEBHOOK_SIGNING_SALT` must be set in production** (boot fails otherwise). | Salted IP hashes and session cookies are only as private as the salt. | — |
+
+## Frontend
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **Next.js 16.4.6 instead of the kit's 16.4.3.** | The build on 16.4.3 stopped with a security error, and `pnpm audit` reported advisories fixed in 16.4.5 (e.g. GHSA-pc58-hwjq-p385). Smallest patch upgrade that clears them; no API changes. | Deviates from "keep the kit's versions", justified by the audit. |
+| **Fonts are self-hosted** (`@fontsource-variable/*`: Space Grotesk, Inter Tight, JetBrains Mono). | No third-party requests (no analytics, strict CSP), no layout shift. | Slightly larger build. |
+| **shadcn-style primitives written in-repo** (`cva`, `clsx`, `tailwind-merge`, Radix `Slot`) rather than the shadcn CLI. | The CLI needs network access to its registry and rewrites config; the primitives are a few small files. | Same API as shadcn/ui. |
+| **Per-request CSP nonce in `proxy.ts`** with `strict-dynamic`; the root layout reads `headers()` so every page renders dynamically. | A strict script CSP with Next's inline bootstrap scripts needs a nonce per response. | No static HTML caching of pages. |
+| **No vendor wallet SDK connectors** (MetaMask SDK, Coinbase SDK). MetaMask, Rabby and other extensions connect through the injected (EIP-6963) connector; phones through WalletConnect. | Both SDKs ship their own telemetry; Holdfast has no analytics. The CSP `connect-src` would block them anyway; removing them is the honest fix. | MetaMask Mobile deep-link onboarding is via WalletConnect instead. |
+| **Burner keys in `sessionStorage`** (`holdfast:burner`), never sent to the server. | Non-negotiable 3. A tab close forgets the key; the burner only ever holds the demo price. | — |
+| **Amber for soft (Paid … Verified), teal for final (Settled); never green for Paid.** | Green reads as "done". | — |
+
+## Testing and evidence
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **E2E tests act as separate visitors** via an `x-e2e-client-ip` header that the server trusts **only when it runs with `E2E=1`**. | Per-IP drip and relay limits would otherwise make tests depend on each other. Production never sets `E2E`. | — |
+| **Only chain-44005 runs are evidence.** `smoke:testnet` against a local stack writes `local-smoke-*.json` and never touches `docs/EVIDENCE.md`. | Local transactions with testnet explorer links would be false claims (Non-negotiable 4). | — |
+| **The local stack runs real binaries, not `npx`, with children attached.** | Orphaned `next` servers from `npx` held ports and pointed at dead anvils. | — |
+| **`test:report` counts a suite that fails to load as failed**, and a Playwright run that never starts as failed. | Vitest reports such suites' tests as "skipped"; calling that green would be dishonest. | — |
+| **`forge build` runs again after Slither.** | crytic-compile rebuilds `contracts/out` without the test mocks the TypeScript suites deploy. | — |
+| **Smoke `--payments` beyond the first fund fresh payers from the merchant**, not the drip. | The drip allows one per network per 10 minutes by design; the smoke must not weaken it. | Merchant spends a few cents of tUSD8, which returns on settle. |
+
+## Deployment
+
+| Decision | Why | Cost / note |
+| --- | --- | --- |
+| **One image, two processes** (`scripts/start-prod.mjs`): Next standalone server and the keeper loop, sharing `/data`. Each process gets only its own key; the keeper never sees the relayer, merchant or agent keys. | SQLite needs one volume; Railway volumes attach to one service. "Each process owns one key." | If either process dies, the container exits and the host restarts it. |
+| **`docker compose up` runs the production image against Aevum testnet.** The no-secrets local stack (anvil + AevumSim + keeper + web) is `pnpm dev:all`. | The local stack needs Foundry's `anvil`; `pnpm dev:all` is the faster path for judges with Foundry installed. | — |
+| **Keeper cron fallback is opt-in** (`KEEPER_CRON_ENABLED` repository variable) and caches its index between runs. | Forks of the repo must not start settling with missing secrets; GitHub may delay scheduled runs, so the 24 h public settle is the final backstop. | — |
+| **Deploy with Foundry's encrypted keystore** (`cast wallet import holdfast-deployer`), password from a file in the gitignored `.secrets/`. | No key in a file, an env var on the command line, or shell history. | — |

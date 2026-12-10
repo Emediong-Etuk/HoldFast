@@ -1,0 +1,5 @@
+{
+  "timestamp": "By design. Quote expiry (validUntil), policy-signature deadlines, the per-payment hold (releaseAfter) and the 24-hour public settle window are time rules. Aevum's sequencer sets timestamps about 1 s apart; a skew of seconds cannot move funds to anyone but the rightful merchant or payer.",
+  "costly-loop": "Accepted. settleMany updates three counters per order so fund accounting stays exact; batches are bounded by the keeper (one merchant per call) and gas is reported in the Foundry gas report.",
+  "naming-convention": "Accepted. DOMAIN_SEPARATOR() is the EIP-2612/EIP-712 conventional name that wallets and tools expect."
+}

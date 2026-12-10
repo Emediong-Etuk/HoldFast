@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 
 export const metadata: Metadata = { title: "Docs", description: "Integrate Holdfast checkout, verify webhooks, call the 402 agent API, read finality." };
 
@@ -22,6 +23,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 const TOC = [
   ["model", "The model: Paid vs Settled"],
+  ["architecture", "Architecture"],
   ["checkout", "Accept a payment"],
   ["webhooks", "Webhooks"],
   ["agents", "Agent API (HTTP 402)"],
@@ -53,13 +55,36 @@ export default function Docs() {
         <Section id="model" title="The model: Paid vs Settled">
           <p>
             Aevum is a Polygon-CDK chain. A transaction is in a block within a second, but that block is <em>soft</em> until the batch containing it is verified by M-of-N validators. We
-            measured the gap at roughly an hour, in bursts. Holdfast therefore has two honest states:
+            measured the gap at about 4,900 blocks (about 82 minutes; p95 about 97 minutes), and verification arrives in bursts. Holdfast therefore has two honest states:
           </p>
           <ul className="list-disc space-y-1 pl-6">
             <li><strong className="text-soft-2">Paid</strong> — the exact amount is in the escrow, at the first block. The merchant does not have it. The block can still roll back.</li>
             <li><strong className="text-final-2">Settled</strong> — the batch is verified (<code>zkevm_verifiedBatchNumber</code> covers the block) and the escrow released the funds to the merchant.</li>
           </ul>
           <p>Between them the receipt shows Batched and Posted to L1, each with its RPC evidence. A rollback is detected by block hash and the watchtower re-submits the same signed authorization.</p>
+        </Section>
+
+        <Section id="architecture" title="Architecture">
+          <p>
+            One contract, one finality library, one keeper. The web app and the keeper are two processes in one container sharing a SQLite file, and each holds only its own key.
+          </p>
+          <ArchitectureDiagram />
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm text-muted">Mermaid source (also rendered in the README)</summary>
+            <Code>{`
+flowchart LR
+  buyer[Buyer: burner or wallet] -- EIP-3009 signature --> web
+  agent[Agent CLI] -- 402 / X-PAYMENT --> web
+  merchant[Merchant] -- signed quote + policy --> web
+  web[Web app: quotes, relayer, 402 rail, delivery] -- payWithAuthorization --> escrow[(HoldfastEscrow)]
+  keeper[Keeper: indexer, settler, watchtower, webhooks] -- settleMany verifiedBatch --> escrow
+  keeper -- zkevm_* finality --> rpc[Aevum RPC 44005]
+  web -- reads --> rpc
+  keeper -- signed webhooks --> merchant
+  web --- db[(SQLite)]
+  keeper --- db
+`}</Code>
+          </details>
         </Section>
 
         <Section id="checkout" title="Accept a payment">
@@ -168,7 +193,7 @@ function setPolicy(Policy p);  function setPolicyWithSig(address merchant, Polic
         <Section id="tests" title="Tests">
           <p>
             Foundry unit and fuzz tests (10,000 runs), invariants (256 × 100), fork tests against the real tUSD8; Vitest for the libraries, server, keeper chaos (rollbacks, RPC faults),
-            and the agent; Playwright end-to-end with axe. The generated report is <a href={`${REPO}/blob/main/TEST_REPORT.md`}>TEST_REPORT.md</a>; a summary is on <Link href="/proof">/proof</Link>.
+            and the agent; Playwright end-to-end with axe. The generated report is <a href={`${REPO}/blob/main/docs/TEST_REPORT.md`}>TEST_REPORT.md</a>; a summary is on <Link href="/proof">/proof</Link>.
           </p>
         </Section>
 
