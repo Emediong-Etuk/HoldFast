@@ -5,7 +5,7 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 ## Checklist
 
 - [ ] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`. Make it public and merge the work branch to `main` so the GHCR image builds.
-- [ ] Live URL: the Render service (`https://<service>.onrender.com`), with `/api/health` returning `ok: true`.
+- [x] Live URL: https://holdfast-bny6.onrender.com ; `/api/health` returned `ok: true` on 2026-12-10, and a payment through it is in `evidence/smoke-2026-12-10T18-02-40-478Z.json`.
 - [ ] Demo video: `pitch.mp4` (≤ 3:00), playing on `/` and `/proof`, plus an upload link (YouTube unlisted is fine).
 - [ ] Technical video: `tech.mp4` (≤ 3:00).
 - [ ] Track: **Decentralized Payments**.

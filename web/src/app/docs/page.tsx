@@ -96,7 +96,7 @@ const memo = { item: "sku-42", price: "12.50" };
 const quote = { merchant, orderId: randomOrderId(), amount: 12_500_000n, payer: ZERO_ADDRESS,
                 validUntil: BigInt(now + 3600), memoHash: memoHashOf(memo) };
 const merchantSig = await merchantAccount.signTypedData(quoteTypedData(44005, ESCROW, quote));
-const link = \`https://holdfast.example/pay#q=\${encodeSignedQuote({ quote, merchantSig, memo, chainId: 44005, escrow: ESCROW })}\`;`}</Code>
+const link = \`https://holdfast-bny6.onrender.com/pay#q=\${encodeSignedQuote({ quote, merchantSig, memo, chainId: 44005, escrow: ESCROW })}\`;`}</Code>
           <p>
             2. The buyer opens the link, signs <code>receiveWithAuthorization</code> for exactly <code>amount</code> to the escrow with nonce{" "}
             <code>keccak256(abi.encode(escrow, merchant, orderId))</code>, and our relayer submits <code>payWithAuthorization</code>. Or the buyer calls <code>pay(quote, sig)</code> after an approve.
@@ -130,7 +130,7 @@ export function verifyWebhook(secret: string, header: string | null, rawBody: st
         <Section id="agents" title="Agent API (HTTP 402)">
           <p>Scheme <code>holdfast-exact</code>, network <code>aevum-testnet</code>. Topics: <code>pulse</code> (0.01 tUSD8, served at Paid) and <code>dataset</code> (0.50 tUSD8, served at Settled).</p>
           <Code>{`
-$ curl -i https://holdfast.example/api/agent/data/pulse
+$ curl -i https://holdfast-bny6.onrender.com/api/agent/data/pulse
 HTTP/1.1 402 Payment Required
 { "x402Version": 1, "accepts": [{
     "scheme": "holdfast-exact", "network": "aevum-testnet", "chainId": 44005,

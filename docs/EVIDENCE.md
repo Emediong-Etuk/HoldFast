@@ -67,3 +67,5 @@ Finality evidence (the exact RPC calls and results) lives in `evidence/*.json`.
 | 2026-12-10T13:01:51.256Z | agent 402 payment (gasless) | [0x7dd8a8bb…](https://explorer-test.qday.info/tx/0x7dd8a8bb992dd0bdda3a440386a9d1af6cf0c5b8a81d4da905d0fcb8e204367d) | call 3/5, pending at PAID |
 | 2026-12-10T13:02:21.127Z | agent 402 payment (gasless) | [0x099cc583…](https://explorer-test.qday.info/tx/0x099cc5838f8706b449737acc102cae4f5f2d1cb6b0a87b8c6b5059f63a015500) | call 4/5, pending at PAID |
 | 2026-12-10T13:02:45.366Z | agent 402 payment (gasless) | [0x6c376086…](https://explorer-test.qday.info/tx/0x6c3760864884df364bff3f90886742156fef993654f0badfaed76b75d71faa91) | call 5/5, pending at PAID |
+| 2026-12-10T18:02:43.657Z | demo drip | [0x27acfb5e…](https://explorer-test.qday.info/tx/0x27acfb5eae8ecba5248118e1951fac5dfd93e4cb8e8de536e2612089dced9f5a) | to burner 0x5AeDad4F9CC79Ba0b03A3d9D72E0636bE8AAa99D |
+| 2026-12-10T18:03:05.633Z | payWithAuthorization (gasless) | [0x4ae641f1…](https://explorer-test.qday.info/tx/0x4ae641f1a504e6f8e44be3638e12cf4d77f01fb94ff5f67626d4ae3dd9733ba9) | payment 1 (drip burner), order 0xbd49d3a1… |

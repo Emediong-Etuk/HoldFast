@@ -1,0 +1,79 @@
+{
+  "base": "https://holdfast-bny6.onrender.com",
+  "commit": "5d7f2d6d349f8d84de02aa345f75eaafe3dd7072",
+  "at": "2026-12-10T18:02:40.478Z",
+  "ok": true,
+  "durationSec": 33,
+  "options": {
+    "product": "pulse",
+    "payments": 1,
+    "agentCalls": 0,
+    "approvePay": false,
+    "refund": false,
+    "policy": false,
+    "waitSettle": false
+  },
+  "steps": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "chain 44005, escrow 0xC25D924544cDE3541aBD5119Cf7DD21cF7B68da0, all-ok true",
+      "at": "2026-12-10T18:02:41.110Z",
+      "ms": 635
+    },
+    {
+      "name": "drip tUSD8 to a fresh burner",
+      "ok": true,
+      "txHash": "0x27acfb5eae8ecba5248118e1951fac5dfd93e4cb8e8de536e2612089dced9f5a",
+      "at": "2026-12-10T18:02:43.656Z",
+      "ms": 3178
+    },
+    {
+      "name": "payment 1 (drip burner): gasless payment mined (Paid, in escrow)",
+      "ok": true,
+      "txHash": "0x4ae641f1a504e6f8e44be3638e12cf4d77f01fb94ff5f67626d4ae3dd9733ba9",
+      "detail": "block 5359093, 10000 µtUSD8, payer left with 0",
+      "at": "2026-12-10T18:03:05.633Z",
+      "ms": 25155
+    },
+    {
+      "name": "receipt shows the payment",
+      "ok": true,
+      "detail": "stage BATCHED",
+      "at": "2026-12-10T18:03:07.164Z",
+      "ms": 26686
+    },
+    {
+      "name": "not Settled before Verified",
+      "ok": true,
+      "detail": "BATCHED",
+      "at": "2026-12-10T18:03:07.164Z",
+      "ms": 26686
+    },
+    {
+      "name": "delivery follows policy (pulse)",
+      "ok": true,
+      "detail": "200 instant at PAID",
+      "at": "2026-12-10T18:03:11.669Z",
+      "ms": 31191
+    },
+    {
+      "name": "on-chain totals reconcile",
+      "ok": true,
+      "detail": "1 orders, 10000 µtUSD8 paid; escrow holds 390000 ≥ totalUnsettled 390000",
+      "at": "2026-12-10T18:03:13.264Z",
+      "ms": 32786
+    }
+  ],
+  "orders": [
+    {
+      "kind": "gasless",
+      "merchant": "0x6E7B23F446965d195583811Ae56045bcCf876FEa",
+      "orderId": "0xbd49d3a1762794851e1b764f445090a833bb38e04826bb4523637dd99b9bb81a",
+      "payer": "0x5AeDad4F9CC79Ba0b03A3d9D72E0636bE8AAa99D",
+      "amount": "10000",
+      "payTx": "0x4ae641f1a504e6f8e44be3638e12cf4d77f01fb94ff5f67626d4ae3dd9733ba9"
+    }
+  ],
+  "receipt": "https://holdfast-bny6.onrender.com/receipt/0x6E7B23F446965d195583811Ae56045bcCf876FEa/0xbd49d3a1762794851e1b764f445090a833bb38e04826bb4523637dd99b9bb81a"
+}

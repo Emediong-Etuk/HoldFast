@@ -16,7 +16,7 @@ Built for QDay **Aevum Builder Challenge #1**, track **Decentralized Payments**.
 
 | | |
 | --- | --- |
-| Live site | *Set at Render deploy:* `https://<service>.onrender.com` (see [Deployment](#deployment)) |
+| Live site | **[holdfast-bny6.onrender.com](https://holdfast-bny6.onrender.com)** · [health](https://holdfast-bny6.onrender.com/api/health) · [proof](https://holdfast-bny6.onrender.com/proof). Render free plan: the first visit after 15 idle minutes can take about a minute to wake |
 | Pitch video (≤ 3:00) | `web/public/videos/pitch.mp4`, also on `/proof` · script: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md) |
 | Technical walkthrough (≤ 3:00) | `web/public/videos/tech.mp4`, also on `/proof` |
 | Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
@@ -186,7 +186,7 @@ Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EV
 
 | Type | Count | Example |
 | --- | --- | --- |
-| Gasless payments (`payWithAuthorization`) | 13 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
+| Gasless payments (`payWithAuthorization`) | 14 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
 | Agent calls paid over the 402 rail (gasless) | 25 | [`0xa895c339…`](https://explorer-test.qday.info/tx/0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd) |
 | Approve + `pay` (payer's own gas) | 1 | [`0x01cda33a…`](https://explorer-test.qday.info/tx/0x01cda33a3a13e029d74f3324bf36e0842597b77d817659fa0214161f0ff4c1e3) |
 | Refund by the merchant | 1 | [`0x97687d0b…`](https://explorer-test.qday.info/tx/0x97687d0b396591f44c977d2ac97a800a9e615fbec6472359180985121a47e3ca) |
