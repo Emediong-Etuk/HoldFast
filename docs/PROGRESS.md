@@ -40,6 +40,9 @@ Updated after each phase. Evidence links point at files in this repository.
   - `/merchant` asks `/api/merchant/session` first, so a visitor who is not signed in triggers no 401.
   - SUBMISSION.md states the testnet status (0 settled, verifier stalled), uses the ladder names Batched / Posted to L1, and links the live site and the judge steps.
   - Tests: 75 contracts, 157 Vitest, 24 e2e.
+  - Walked live at 00:40 UTC: README step 3 as written (discard, new burner, Pro dataset, drip, pay, collect). The drip arrived in 4 s and the payment was Paid 2 s later; **Collect my purchase** said it is held until Settled because 0.50 is above the 0.05 instant cap, and no API call returned 4xx. An earlier try at 00:20 stalled because Aevum produced no block from about 00:08 to 00:40; the halt banner and `/api/health` (`halted: true`) showed it.
+  - Stage badges and the held-order message use the display names (Posted to L1, not VIRTUALIZED).
+  - From a fresh clone of `main`, `pnpm install && pnpm verify` built the contracts and passed all 6 checks.
 
 ## Waiting on others
 

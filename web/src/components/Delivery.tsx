@@ -63,7 +63,7 @@ export function Delivery({ merchant, orderId, signer, stage }: { merchant: strin
           <p>
             Held until <strong>Settled</strong>.{" "}
             {d.explain ?? `This order (${tusd8(d.amount)} tUSD8) is above the merchant's instant limit of ${tusd8(d.policy?.instantDeliveryMax)} tUSD8, set on-chain.`} Current
-            stage: {d.stage}. Estimated wait: {dur(d.etaSec)}. Your money is safe in escrow meanwhile; you can close this page and come back to the receipt.
+            stage: {nameOf(d.stage)}. Estimated wait: {dur(d.etaSec)}. Your money is safe in escrow meanwhile; you can close this page and come back to the receipt.
           </p>
         </div>
       )}
