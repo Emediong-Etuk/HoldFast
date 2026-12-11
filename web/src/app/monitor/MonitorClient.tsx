@@ -49,7 +49,7 @@ export function MonitorClient() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Head block" value={n(now?.head)} hint={`batch #${n(now?.batch)}`} />
-        <Stat label="Virtualized batch" value={n(now?.virtualBatch)} tone="soft" hint="posted to L1" />
+        <Stat label="Posted to L1 batch" value={n(now?.virtualBatch)} tone="soft" hint="virtualized: batch data on L1" />
         <Stat label="Verified batch" value={n(now?.verifiedBatch)} tone="final" hint={`block #${n(now?.consolidatedBlock)}`} />
         <Stat label="Soft zone now" value={dur(now?.lagSeconds)} tone="soft" hint={`${n(now?.lagBlocks)} blocks`} />
       </div>

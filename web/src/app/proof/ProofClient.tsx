@@ -22,6 +22,7 @@ interface Proof {
   tests: { totals?: Record<string, { passed: number; failed: number; skipped?: number }>; coverage?: Record<string, number>; generatedAt?: string; commit?: string } | null;
   latestSmoke: { ok?: boolean; at?: string; steps?: Array<{ name: string; ok: boolean; txHash?: string; detail?: string }> } | null;
   evidenceFiles: string[];
+  paymentCounts: { total: number; paid: number; settled: number; refunded: number; reorged: number };
   payments: Array<{ merchant: string; orderId: string; amount: string; stage: string; paidTx: string; settleTx: string | null; paidAt: number | null; stageTimes: string }>;
   keeperLog: Array<{ t: number; action: string; data: Record<string, unknown> }>;
 }
@@ -29,7 +30,6 @@ interface Proof {
 export function ProofClient() {
   const ex = useExplorer();
   const { data: p, error } = useQuery({ queryKey: ["proof"], queryFn: () => api<Proof>("/api/proof"), refetchInterval: 20_000 });
-  const settled = p?.payments.filter((x) => x.settleTx) ?? [];
   const resubmits = p?.keeperLog.filter((k) => k.action.includes("resubmit")) ?? [];
 
   return (
@@ -44,7 +44,7 @@ export function ProofClient() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Escrow" value={p ? <AddrLink address={p.escrow} /> : "…"} hint="no owner · no admin · no pause · no upgrade" />
         <Stat label="Deployed" value={p?.deploy?.txHash ? <TxLink hash={p.deploy.txHash} /> : "pending"} hint={p?.deploy?.block ? `block #${n(p.deploy.block)} · commit ${String(p.deploy.commit ?? "").slice(0, 7)}` : undefined} />
-        <Stat label="Payments indexed" value={n(p?.payments.length)} tone="soft" hint={`${settled.length} settled after verification`} />
+        <Stat label="Payments indexed" value={n(p?.paymentCounts.total)} tone="soft" hint={p ? `${p.paymentCounts.settled} settled after verification · ${p.paymentCounts.refunded} refunded` : undefined} />
         <Stat label="Watchtower re-submits" value={n(resubmits.length)} hint="identical signed payment after a rollback" />
       </div>
 
@@ -99,7 +99,7 @@ export function ProofClient() {
       </div>
 
       <Card>
-        <CardTitle>Real payments on Aevum</CardTitle>
+        <CardTitle>Real payments on Aevum{p && p.paymentCounts.total > p.payments.length ? ` · latest ${p.payments.length} of ${p.paymentCounts.total}` : ""}</CardTitle>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>

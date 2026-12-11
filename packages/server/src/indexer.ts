@@ -65,6 +65,13 @@ export function listPayments(db: DB, where: { merchant?: string; payer?: string;
   return db.$client.prepare(sql).all(...args) as PaymentRow[];
 }
 
+/** Exact counts over every indexed payment, by state: a list capped for display must not stand in for a total. */
+export function paymentCounts(db: DB): { total: number; paid: number; settled: number; refunded: number; reorged: number } {
+  const rows = db.$client.prepare(`SELECT state, COUNT(*) AS n FROM payments GROUP BY state`).all() as Array<{ state: string; n: number }>;
+  const by = Object.fromEntries(rows.map((r) => [r.state, Number(r.n)]));
+  return { total: rows.reduce((s, r) => s + Number(r.n), 0), paid: by.Paid ?? 0, settled: by.Settled ?? 0, refunded: by.Refunded ?? 0, reorged: by.Reorged ?? 0 };
+}
+
 /** Sum of a merchant's payments the escrow has released to it (Settled events), with the count. Amounts are summed as bigint. */
 export function settledTotal(db: DB, merchant: string): { amount: bigint; count: number } {
   const rows = db.$client.prepare(`SELECT amount FROM payments WHERE merchant = ? AND state = 'Settled'`).all(merchant.toLowerCase()) as Array<{ amount: string }>;

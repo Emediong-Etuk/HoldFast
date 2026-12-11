@@ -1,4 +1,4 @@
-import { listPayments } from "@holdfast/server";
+import { listPayments, paymentCounts } from "@holdfast/server";
 import { ctx, handle, json } from "@/lib/api";
 import { evidenceFiles, readEvidence } from "@/lib/evidence";
 
@@ -23,6 +23,7 @@ export const GET = handle(async (req) => {
     tests: read("test-summary.json"),
     latestSmoke: smokes.length ? read(smokes[smokes.length - 1]) : null,
     evidenceFiles: files,
+    paymentCounts: paymentCounts(x.db),
     payments: listPayments(x.db, { limit: 50 }),
     keeperLog: keeperLog.map((k) => ({ ...k, data: JSON.parse(k.data) })),
   });

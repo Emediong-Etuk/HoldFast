@@ -27,6 +27,7 @@ import {
   removeEndpoint,
   sessionToken,
   settledTotal,
+  paymentCounts,
   signatureHeader,
   SsrfError,
   verifyWebhook,
@@ -314,5 +315,18 @@ describe("merchant settled total", () => {
     ins.run("0x00000000000000000000000000000000000000bb", "5", "7", "Settled");
     expect(settledTotal(db, m.toUpperCase().replace("0X", "0x"))).toEqual({ amount: 9507199254740993000n, count: 2 });
     expect(settledTotal(db, "0x00000000000000000000000000000000000000cc")).toEqual({ amount: 0n, count: 0 });
+  });
+});
+
+describe("proof payment counts", () => {
+  it("counts every indexed payment by state, past any display limit", () => {
+    const db = openDb(":memory:");
+    const ins = db.$client.prepare(
+      `INSERT INTO payments (merchant, order_id, payer, amount, paid_tx, paid_block, paid_block_hash, state, stage, updated_at)
+       VALUES ('0xm', ?, '0xp', '1', '0xt', 1, '0xh', ?, 'X', 0)`,
+    );
+    for (let i = 0; i < 57; i++) ins.run(String(i), i < 2 ? "Settled" : i < 3 ? "Refunded" : "Paid");
+    expect(paymentCounts(db)).toEqual({ total: 57, paid: 54, settled: 2, refunded: 1, reorged: 0 });
+    expect(paymentCounts(openDb(":memory:"))).toEqual({ total: 0, paid: 0, settled: 0, refunded: 0, reorged: 0 });
   });
 });

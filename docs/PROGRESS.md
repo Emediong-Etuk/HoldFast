@@ -45,6 +45,7 @@ Updated after each phase. Evidence links point at files in this repository.
   - From a fresh clone of `main`, `pnpm install && pnpm verify` built the contracts and passed all 6 checks.
 
 - **Fourth judge review (2026-12-11, 06:15 UTC), 86/100.** No automatic fails. Fixed: the README proof table now has the on-chain counts at 06:26 (21 gasless checkout payments, 28 agent 402 payments, 1 approve-and-pay, 1 refund, 2 policy updates, 0 settles); two old ladder names; the SUBMISSION checklist; and the known chain halts (00:08–00:40 and 06:08–06:26 UTC on 2026-12-11).
+- **Fifth judge review (06:40 UTC).** `/proof` showed "Payments indexed: 50" from a list capped at 50 rows, so it would never have gone past 50. It now shows exact counts per state from the database (`paymentCounts`), and the table says "latest 50 of N" when it is capped. `/monitor` labels the batch "Posted to L1". Tests: 75 contracts, 158 Vitest, 24 e2e. Aevum halted again from about 06:34 UTC.
 
 ## Waiting on others
 
