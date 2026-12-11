@@ -15,7 +15,7 @@ import { api, post } from "@/lib/client/api";
 import { useConfig } from "@/lib/client/config";
 import { useWalletSigner } from "@/lib/client/signer";
 import { ago, dur, short, tusd8 } from "@/lib/format";
-import { toneOf } from "@/lib/stages";
+import { nameOf, toneOf } from "@/lib/stages";
 
 interface OrdersView {
   merchant: string;
@@ -83,7 +83,7 @@ export function MerchantClient() {
                   <tr key={o.orderId} className="border-t border-ink-700">
                     <td className="py-2 font-mono text-xs"><Link href={`/receipt/${view.data!.merchant}/${o.orderId}`}>{short(o.orderId, 8)}</Link></td>
                     <td className="num">{tusd8(o.amount)}</td>
-                    <td><Badge tone={toneOf(o.stage)}>{o.stage}</Badge></td>
+                    <td><Badge tone={toneOf(o.stage)}>{nameOf(o.stage)}</Badge></td>
                     <td className="text-xs text-muted">{o.paidAt ? ago(o.paidAt * 1000) : "—"}</td>
                     <td><TxLink hash={o.settleTx} /></td>
                   </tr>

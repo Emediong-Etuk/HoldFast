@@ -9,7 +9,7 @@ import { loadBurner } from "@/lib/client/burner";
 import { burnerSigner, useWalletSigner, type Signer } from "@/lib/client/signer";
 import { useOrder } from "@/lib/client/hooks";
 import { dur, short, tusd8 } from "@/lib/format";
-import { STAGE_META, type LadderStage } from "@/lib/stages";
+import { nameOf, STAGE_META, type LadderStage } from "@/lib/stages";
 
 /** The relayer's record of the signed authorization. "submitted" means the watchtower holds it until Verified. */
 const RELAY_LABEL: Record<string, string> = {
@@ -47,7 +47,7 @@ export function ReceiptClient({ merchant, orderId }: { merchant: string; orderId
         </div>
         {o && (
           <div className="flex items-center gap-2">
-            <Badge tone={meta?.tone ?? "neutral"}>{o.stage}</Badge>
+            <Badge tone={meta?.tone ?? "neutral"}>{nameOf(o.stage)}</Badge>
             <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
               share <CopyButton value={url} label="Copy receipt link" />
             </span>

@@ -19,3 +19,5 @@ export function rank(s: string): number {
   return i < 0 ? -1 : i;
 }
 export const toneOf = (s: string): Tone => STAGE_META[s as LadderStage]?.tone ?? "neutral";
+/** The display name for a stage ("Posted to L1", not "VIRTUALIZED"); unknown values pass through. */
+export const nameOf = (s: string): string => (s === "VIRTUALIZED" ? "Posted to L1" : (STAGE_META[s as LadderStage]?.short ?? s));

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorNote } from "@/components/bits";
 import { dur, tusd8 } from "@/lib/format";
 import { ApiError } from "@/lib/client/api";
+import { nameOf } from "@/lib/stages";
 
 interface Decision {
   deliver: boolean;
@@ -70,7 +71,7 @@ export function Delivery({ merchant, orderId, signer, stage }: { merchant: strin
         <div className="space-y-2 rounded-xl border border-final-line bg-final-bg p-3 text-sm text-final-2">
           <p>
             <Unlock className="mr-1.5 inline size-4 align-[-2px]" />
-            Delivered at <strong>{d.stage}</strong> ({d.tier === "instant" ? "instant tier: the merchant accepts the soft-zone risk for small amounts" : "after validators verified the batch"}).
+            Delivered at <strong>{nameOf(d.stage)}</strong> ({d.tier === "instant" ? "instant tier: the merchant accepts the soft-zone risk for small amounts" : "after validators verified the batch"}).
           </p>
           {d.good?.licenseKey && <code className="block rounded bg-ink-950 p-2 text-fg">{d.good.licenseKey}</code>}
           {d.good?.kind === "pulse" && <pre tabIndex={0} aria-label="Report" className="max-h-64 overflow-auto rounded bg-ink-950 p-2 text-[11px] text-fg-2">{JSON.stringify(d.good.report, null, 2)}</pre>}

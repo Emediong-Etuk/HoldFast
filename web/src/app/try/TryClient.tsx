@@ -21,7 +21,7 @@ import { useConfig } from "@/lib/client/config";
 import { useOrder } from "@/lib/client/hooks";
 import { cn } from "@/lib/cn";
 import { tusd8 } from "@/lib/format";
-import { STAGE_META, type LadderStage } from "@/lib/stages";
+import { nameOf, STAGE_META, type LadderStage } from "@/lib/stages";
 
 interface Product {
   id: "pulse" | "license" | "dataset";
@@ -235,7 +235,7 @@ export function TryClient() {
           <Card className="min-h-80">
             <div className="flex items-center justify-between">
               <CardTitle>Finality ladder</CardTitle>
-              {order.data && <Badge tone={STAGE_META[order.data.stage as LadderStage]?.tone ?? "neutral"}>{order.data.stage}</Badge>}
+              {order.data && <Badge tone={STAGE_META[order.data.stage as LadderStage]?.tone ?? "neutral"}>{nameOf(order.data.stage)}</Badge>}
             </div>
             {!paid ? (
               <div className="mt-4">

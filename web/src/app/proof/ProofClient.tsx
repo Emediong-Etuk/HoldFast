@@ -8,7 +8,7 @@ import { AddrLink, ErrorNote, Stat, TxLink } from "@/components/bits";
 import { api } from "@/lib/client/api";
 import { useExplorer } from "@/lib/client/config";
 import { ago, dur, n, short, tusd8 } from "@/lib/format";
-import { toneOf } from "@/lib/stages";
+import { nameOf, toneOf } from "@/lib/stages";
 import { VideoSlot } from "@/components/VideoSlot";
 import { PITCH_VIDEO, TECH_VIDEO } from "@/lib/videos";
 
@@ -119,7 +119,7 @@ export function ProofClient() {
                   <tr key={x.orderId} className="border-t border-ink-700">
                     <td className="py-1.5 font-mono text-xs"><Link href={`/receipt/${x.merchant}/${x.orderId}`}>{short(x.orderId, 8)}</Link></td>
                     <td className="num">{tusd8(x.amount)}</td>
-                    <td><Badge tone={toneOf(x.stage)}>{x.stage}</Badge></td>
+                    <td><Badge tone={toneOf(x.stage)}>{nameOf(x.stage)}</Badge></td>
                     <td><TxLink hash={x.paidTx} /></td>
                     <td className="num text-xs">{t.SETTLED && t.PAID ? dur((t.SETTLED - t.PAID) / 1000) : "—"}</td>
                     <td><TxLink hash={x.settleTx} /></td>
