@@ -44,6 +44,8 @@ Updated after each phase. Evidence links point at files in this repository.
   - Stage badges and the held-order message use the display names (Posted to L1, not VIRTUALIZED).
   - From a fresh clone of `main`, `pnpm install && pnpm verify` built the contracts and passed all 6 checks.
 
+- **Fourth judge review (2026-12-11, 06:15 UTC), 86/100.** No automatic fails. Fixed: the README proof table now has the on-chain counts at 06:26 (21 gasless checkout payments, 28 agent 402 payments, 1 approve-and-pay, 1 refund, 2 policy updates, 0 settles); two old ladder names; the SUBMISSION checklist; and the known chain halts (00:08–00:40 and 06:08–06:26 UTC on 2026-12-11).
+
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).

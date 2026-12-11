@@ -12,12 +12,12 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 - [x] Live URL: https://holdfast-bny6.onrender.com ; `/api/health` returned `ok: true` on 2026-12-10, and a payment through it is in `evidence/smoke-2026-12-10T18-02-40-478Z.json`.
 - [x] Demo video: `web/public/videos/pitch.mp4` (2:29), voiced, captions burned in, playing on `/` and `/proof`. Still to do: upload it (YouTube unlisted is fine) and paste the link here.
 - [x] Technical video: `web/public/videos/tech.mp4` (2:42), voiced, captions burned in. Still to do: upload it and paste the link here.
-- [ ] Track: **Decentralized Payments**.
-- [ ] Description fields: problem, architecture, core workflows and technologies (drafts below).
-- [ ] Contract address and transaction links as evidence of Aevum use (below and in `docs/EVIDENCE.md`).
-- [ ] GHCR image: `ghcr.io/emediong-etuk/holdfast:latest`, published by CI on `main`. Make the package public.
-- [ ] `pnpm verify` passes against testnet, and its output is saved to `evidence/verify.json`.
-- [ ] gitleaks clean; no key in the repo or its history.
+- [ ] On DoraHacks: pick track **Decentralized Payments**.
+- [ ] On DoraHacks: paste the description fields (drafts below).
+- [x] Contract address and transaction links as evidence of Aevum use (below and in `docs/EVIDENCE.md`: 50 payments on chain as of 2026-12-11 06:26 UTC). Paste them into the form.
+- [x] GHCR image: `ghcr.io/emediong-etuk/holdfast:latest`, published by CI on `main` and pullable without login (checked 2026-12-11 06:15 UTC).
+- [x] `pnpm verify` passes against testnet, from a fresh clone too, and its output is saved to `evidence/verify.json`. CI job `verify-fresh-clone` runs it on every push.
+- [x] gitleaks clean; no key in the repo or its history (CI job `gitleaks` scans the full history).
 
 ## Description fields
 

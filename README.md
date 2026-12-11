@@ -196,14 +196,14 @@ The escrow has **no owner, admin, pause, upgrade or sweep function**. Funds leav
 
 ## 6. Proof of deployment
 
-Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Scripts log their own transactions as they send them. `pnpm evidence:sync` reads the escrow's events from chain and adds any escrow transaction not yet listed, such as payments made through the live site; it added 4 on 2026-12-10. Drips the site sends to visitors' burners are not listed. Testnet smoke runs are in `evidence/smoke-*.json`.
+Every transaction is listed with its explorer link in [docs/EVIDENCE.md](docs/EVIDENCE.md), and the raw runs are in [`evidence/`](evidence). Scripts log their own transactions as they send them. `pnpm evidence:sync` reads the escrow's events from chain and adds any escrow transaction not yet listed, such as payments made through the live site; it added 4 on 2026-12-10 and 6 on 2026-12-11. Drips the site sends to visitors' burners are not listed. Testnet smoke runs are in `evidence/smoke-*.json`.
 
-Counts as of 2026-12-10 22:40 UTC. The live site keeps adding payments; `pnpm evidence:sync` brings EVIDENCE.md up to date.
+Counts as of 2026-12-11 06:26 UTC, read from the escrow's events on chain (53 events up to block 5,383,624; 50 payments). The live site keeps adding payments; `pnpm evidence:sync` brings EVIDENCE.md up to date.
 
 | Type | Count | Example |
 | --- | --- | --- |
-| Gasless payments (`payWithAuthorization`) | 18 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
-| Agent calls paid over the 402 rail (gasless) | 25 | [`0xa895c339…`](https://explorer-test.qday.info/tx/0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd) |
+| Gasless checkout payments (`payWithAuthorization`) | 21 | [`0xd3855ca5…`](https://explorer-test.qday.info/tx/0xd3855ca5de8f714431061a33be1b4825a1f31fa716884bf9287d83be14636974) |
+| Agent calls paid over the 402 rail (gasless) | 28 | [`0xa895c339…`](https://explorer-test.qday.info/tx/0xa895c3390f9a4bcfd1379481cbe3800e9142ac0a470565d9c08122a950cd21cd) |
 | Approve + `pay` (payer's own gas) | 1 | [`0x01cda33a…`](https://explorer-test.qday.info/tx/0x01cda33a3a13e029d74f3324bf36e0842597b77d817659fa0214161f0ff4c1e3) |
 | Refund by the merchant | 1 | [`0x97687d0b…`](https://explorer-test.qday.info/tx/0x97687d0b396591f44c977d2ac97a800a9e615fbec6472359180985121a47e3ca) |
 | Policy updates (`setPolicyWithSig`, gasless) | 2 | [`0x21a1e807…`](https://explorer-test.qday.info/tx/0x21a1e807384741dfda92f6a526f1d28c04a7e52ea47fd0e2b87871310160c1a0) |
@@ -217,11 +217,11 @@ Counts as of 2026-12-10 22:40 UTC. The live site keeps adding payments; `pnpm ev
 | --- | --- | --- | --- |
 | Head − verified lag | 4,876 blocks (≈ 83 min) | 5,707 blocks (≈ 97 min) | [lag sampler, 719 samples / 120 min](evidence/lag-2026-12-09T19-50-21-977Z.json) |
 | Time to Verified | 77 min (n = 261) | 96 min | same file |
-| Time to Virtualized | 31 min (n = 533) | 34 min | same file |
+| Time to Posted to L1 (virtualized) | 31 min (n = 533) | 34 min | same file |
 | Block time, 2026-12-09 | 1.015 s | | [evidence/phase0.json](evidence/phase0.json) |
 | Block time, 2026-12-10 | 2.10 s (last 1,000 blocks) | 2.14 s (last 10,000) | [blocktime-2026-12-10T22-37-30-549Z.json](evidence/blocktime-2026-12-10T22-37-30-549Z.json), `pnpm block-time` |
 
-On 2026-12-10 Aevum's verifier stalled. At 12:42 UTC the verified frontier was still block 5,327,961 from 01:42 UTC: 23,016 blocks (11 hours) and 3,053 batches behind ([evidence/verifier-backlog-2026-12-10.json](evidence/verifier-backlog-2026-12-10.json)). Holdfast showed that day's payments as Paid / In batch and held them, which is the point. Settles from that backlog appear in EVIDENCE.md once the batches are verified.
+On 2026-12-10 Aevum's verifier stalled. At 12:42 UTC the verified frontier was still block 5,327,961 from 01:42 UTC: 23,016 blocks (11 hours) and 3,053 batches behind ([evidence/verifier-backlog-2026-12-10.json](evidence/verifier-backlog-2026-12-10.json)). Holdfast showed that day's payments as Paid / Batched / Posted to L1 and held them, which is the point. Settles from that backlog appear in EVIDENCE.md once the batches are verified.
 
 ## 7. How deeply it uses Aevum
 
@@ -337,7 +337,7 @@ The full list with comments is in [`.env.example`](.env.example).
 - **Cancel-in-window.** A payer can cancel a 3009 authorization before it is relayed, and instant delivery happens at Paid. Both risks are bounded by `instantDeliveryMax` and `maxUnsettledPerPayer`.
 - **The relayer and keeper are centralized, but replaceable.** Anyone can submit `payWithAuthorization`, and anyone can settle 24 hours after payment.
 - **Testnet only.** It runs as a single instance with SQLite. On Render's free plan the database resets on restart and is rebuilt from chain, and the watchtower only covers payments relayed since the last restart.
-- **Aevum can stop producing blocks.** It did for several minutes on the evening of 2026-12-10. The site then shows a banner, and `/api/health` reports `halted`; payments sent meanwhile wait for the chain.
+- **Aevum can stop producing blocks.** It did for several minutes on the evening of 2026-12-10 (about 22:04 and 23:14 UTC), for about 32 minutes from 00:08 UTC on 2026-12-11, and again from about 06:08 to 06:26 UTC. If you meet the banner, wait for the chain; nothing already paid is lost. The site then shows a banner, and `/api/health` reports `halted`; payments sent meanwhile wait for the chain.
 - **The verifier backlog is not ours to control.** When Aevum's verified batch falls hours behind, as it did on 2026-12-10, large payments wait that long for Settled. Holdfast shows the wait honestly.
 - **QDay's x402 facilitator** publishes no endpoint or contract address yet ([phase0.json](evidence/phase0.json)). Holdfast's 402 rail settles through its own escrow on Aevum.
 
