@@ -54,7 +54,7 @@ export default function Docs() {
 
         <Section id="model" title="The model: Paid vs Settled">
           <p>
-            Aevum is a Polygon-CDK chain. A transaction is in a block within a second, but that block is <em>soft</em> until the batch containing it is verified by M-of-N validators. We
+            Aevum is a Polygon-CDK chain. A transaction is in a block within one to two seconds (1.0 s on average on 2026-12-09, 2.1 s on 2026-12-10), but that block is <em>soft</em> until the batch containing it is verified by M-of-N validators. We
             measured the gap at about 4,900 blocks (about 83 minutes; p95 about 97 minutes), and verification arrives in bursts. Holdfast therefore has two honest states:
           </p>
           <ul className="list-disc space-y-1 pl-6">

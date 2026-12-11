@@ -46,6 +46,7 @@ Updated after each phase. Evidence links point at files in this repository.
 
 - **Fourth judge review (2026-12-11, 06:15 UTC), 86/100.** No automatic fails. Fixed: the README proof table now has the on-chain counts at 06:26 (21 gasless checkout payments, 28 agent 402 payments, 1 approve-and-pay, 1 refund, 2 policy updates, 0 settles); two old ladder names; the SUBMISSION checklist; and the known chain halts (00:08–00:40 and 06:08–06:26 UTC on 2026-12-11).
 - **Fifth judge review (06:40 UTC).** `/proof` showed "Payments indexed: 50" from a list capped at 50 rows, so it would never have gone past 50. It now shows exact counts per state from the database (`paymentCounts`), and the table says "latest 50 of N" when it is capped. `/monitor` labels the batch "Posted to L1". Tests: 75 contracts, 158 Vitest, 24 e2e. Aevum halted again from about 06:34 UTC.
+- **Sixth judge review (07:00 UTC).** `/docs` said a transaction is in a block "within a second"; it now gives both measured block times (1.0 s on 2026-12-09, 2.1 s on 2026-12-10). The receipt's "Time to verified" hint said "from measured Aevum lag (p50)" next to an estimate of about 23 h, while the measured p50 in the README is 77 min; the hint now says it is the p50 of this server's recent samples and grows while the verifier is stalled.
 
 ## Waiting on others
 

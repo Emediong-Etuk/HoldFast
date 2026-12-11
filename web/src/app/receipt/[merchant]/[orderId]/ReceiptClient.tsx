@@ -65,7 +65,7 @@ export function ReceiptClient({ merchant, orderId }: { merchant: string; orderId
       {o && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Escrow state" value={o.state} tone={o.state === "Settled" ? "final" : o.state === "Paid" ? "soft" : undefined} hint={o.state === "Paid" ? "locked in escrow; not yet with the merchant" : undefined} />
-          <Stat label="Time to verified" value={o.etaToVerifiedSec ? `~${dur(o.etaToVerifiedSec)}` : o.stage === "SETTLED" || o.stage === "VERIFIED" ? "done" : "—"} hint="from measured Aevum lag (p50)" />
+          <Stat label="Time to verified" value={o.etaToVerifiedSec ? `~${dur(o.etaToVerifiedSec)}` : o.stage === "SETTLED" || o.stage === "VERIFIED" ? "done" : "—"} hint="estimate: p50 of this server's recent lag samples, so it grows while the verifier is stalled" />
           <Stat label="Merchant settles at" value={o.policy.settleStage === 3 ? "Verified" : "Posted to L1"} hint={`hold ≥ ${dur(o.policy.minHoldSeconds)}; anyone may settle after 24 h`} />
           <Stat label="Instant delivery up to" value={`${tusd8(o.policy.instantDeliveryMax)}`} hint={`per payer cap ${tusd8(o.policy.maxUnsettledPerPayer)} tUSD8`} />
         </div>
