@@ -75,6 +75,25 @@ jobs:
         run: pnpm test
       - run: pnpm build
 
+  verify-fresh-clone:
+    # What a judge runs: a clean checkout, no Foundry, no contracts build, then
+    # `pnpm verify` against the live testnet. The bytecode check is skipped
+    # (it needs forge); every on-chain check must pass. Uses the public RPC,
+    # so an outage should not block a PR.
+    name: pnpm verify (fresh clone, no Foundry)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: "! command -v forge"
+      - run: pnpm verify
+
   e2e:
     runs-on: ubuntu-latest
     needs: [typescript]

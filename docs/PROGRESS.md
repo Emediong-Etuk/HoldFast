@@ -33,6 +33,14 @@ Updated after each phase. Evidence links point at files in this repository.
   - The demo agent was funded with 2.0 tUSD8 from the merchant (`0x3c1278bf…`, block 5,368,712), leaving the agent at 2.03 and the merchant at 2.00.
   - The live halt banner fired during a real Aevum pause at 23:14 UTC (`halted: true`, head 148 s old).
 
+- **Third judge review fixes (2026-12-11, 00:20 UTC).**
+  - `pnpm verify` works from a fresh clone. `contracts/out` is not committed, so verify now runs `forge build` once; without Foundry it skips only the bytecode check and says so. A new CI job runs it on a clean checkout with no Foundry.
+  - README step 3 now gives the steps that work on the live site: discard the burner and create a new one, because each demo wallet is funded only once.
+  - The merchant console no longer calls the wallet balance "Settled". It shows three numbers, each with its source: settled to you (escrow Settled events, 0 on testnet today), paid in flight (`unsettledOf`), and the wallet balance (`balanceOf`).
+  - `/merchant` asks `/api/merchant/session` first, so a visitor who is not signed in triggers no 401.
+  - SUBMISSION.md states the testnet status (0 settled, verifier stalled), uses the ladder names Batched / Posted to L1, and links the live site and the judge steps.
+  - Tests: 75 contracts, 157 Vitest, 24 e2e.
+
 ## Waiting on others
 
 - **Aevum's verifier.** It stalled at 01:42 UTC on 2026-12-10 (`evidence/verifier-backlog-2026-12-10.json`). The keeper settles each payment once its batch is verified; anyone may settle 24 h after payment. The keeper must keep running after this session for settles to land (Render, or the cron fallback on `main`).

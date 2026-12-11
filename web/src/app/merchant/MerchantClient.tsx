@@ -19,7 +19,7 @@ import { toneOf } from "@/lib/stages";
 
 interface OrdersView {
   merchant: string;
-  balances: { paidInFlight: string; settledSpendable: string };
+  balances: { paidInFlight: string; settledToYou: string; settledCount: number; walletBalance: string };
   policy: { keeper: string; minHoldSeconds: number; settleStage: number; instantDeliveryMax: string; maxUnsettledPerPayer: string };
   orders: Array<{ orderId: string; payer: string; amount: string; state: string; stage: string; paidTx: string; settleTx: string | null; paidAt: number | null }>;
 }
@@ -50,9 +50,10 @@ export function MerchantClient() {
       </div>
       <ErrorNote error={view.error} />
       {view.data && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Settled · spendable" value={`${tusd8(view.data.balances.settledSpendable)}`} tone="final" hint="tUSD8 in your wallet, from verified batches" />
-          <Stat label="Paid · in flight" value={`${tusd8(view.data.balances.paidInFlight)}`} tone="soft" hint="in escrow, waiting for verification" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <Stat label="Settled to you" value={`${tusd8(view.data.balances.settledToYou)}`} tone="final" hint={`${view.data.balances.settledCount} payment${view.data.balances.settledCount === 1 ? "" : "s"} released to you by the escrow (Settled events)`} />
+          <Stat label="Paid · in flight" value={`${tusd8(view.data.balances.paidInFlight)}`} tone="soft" hint="in escrow (unsettledOf), waiting for verification" />
+          <Stat label="In your wallet" value={`${tusd8(view.data.balances.walletBalance)}`} hint="tUSD8 balanceOf: any source, not only Holdfast" />
           <Stat label="Settle at" value={view.data.policy.settleStage === 3 ? "Verified" : "Posted to L1"} hint={`min hold ${dur(view.data.policy.minHoldSeconds)}`} />
           <Stat label="Keeper" value={<AddrLink address={view.data.policy.keeper} />} hint="settles your orders; anyone can after 24 h" />
         </div>
@@ -206,8 +207,10 @@ function Webhooks() {
   const cfg = useConfig();
   const signer = useWalletSigner();
   const qc = useQueryClient();
-  const wh = useQuery({ queryKey: ["webhooks"], queryFn: () => api<WebhooksView>("/api/merchant/webhooks"), retry: false });
-  const authed = !wh.error;
+  // Ask who is signed in first, so a visitor without a session never triggers a 401.
+  const session = useQuery({ queryKey: ["merchant-session"], queryFn: () => api<{ address: string | null }>("/api/merchant/session"), retry: false });
+  const authed = Boolean(session.data?.address);
+  const wh = useQuery({ queryKey: ["webhooks"], queryFn: () => api<WebhooksView>("/api/merchant/webhooks"), retry: false, enabled: authed });
   const [url, setUrl] = useState("");
   const [secret, setSecret] = useState<string | null>(null);
   const signIn = useMutation({
@@ -218,7 +221,7 @@ function Webhooks() {
       const signature = await signer.signMessage(message);
       await post("/api/merchant/siwe", { message, signature });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["webhooks"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["merchant-session"] }),
   });
   const add = useMutation({
     mutationFn: () => post<{ secret: string }>("/api/merchant/webhooks", { url, events: "*" }),

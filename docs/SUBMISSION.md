@@ -2,9 +2,13 @@
 
 Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. Re-check every link from a private window after submitting.
 
+**Live:** https://holdfast-bny6.onrender.com · **Judges:** follow "Judges, start here" at the top of the [README](../README.md#judges-start-here) (7 steps, no wallet needed).
+
+**Testnet status: 0 payments settled so far.** Aevum's verifier has been stalled since 01:42 UTC on 2026-12-10 (verified batch 717,744), so no testnet payment has reached Verified, and Holdfast settles none before Verified. On testnet the ladder stops at Posted to L1. Verified and Settled are shown on the local simulator (`pnpm sim`), in the tests and in the technical video, and labelled as simulated there.
+
 ## Checklist
 
-- [ ] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`. Make it public and merge the work branch to `main` so the GHCR image builds.
+- [x] Public GitHub repo: `https://github.com/emediong-etuk/holdfast`, work merged to `main`.
 - [x] Live URL: https://holdfast-bny6.onrender.com ; `/api/health` returned `ok: true` on 2026-12-10, and a payment through it is in `evidence/smoke-2026-12-10T18-02-40-478Z.json`.
 - [x] Demo video: `web/public/videos/pitch.mp4` (2:29), voiced, captions burned in, playing on `/` and `/proof`. Still to do: upload it (YouTube unlisted is fine) and paste the link here.
 - [x] Technical video: `web/public/videos/tech.mp4` (2:42), voiced, captions burned in. Still to do: upload it and paste the link here.
@@ -34,8 +38,8 @@ Submissions close **2026-12-11 08:00 UTC**. Track: **Decentralized Payments**. R
 
 1. **No-wallet checkout.** A browser burner gets a small tUSD8 drip and signs once; the relayer pays gas; the payment is Paid in escrow in one block (1–2 s).
 2. **Policy-driven delivery.** Small items within the merchant's on-chain cap deliver at Paid. Larger ones deliver at Settled.
-3. **The finality ladder.** Paid → In batch → Virtualized → Verified → Settled, with RPC evidence for every step.
-4. **The merchant console.** Settled vs in-flight balances, a gasless policy editor, payment links and signed webhooks.
+3. **The finality ladder.** Paid → Batched → Posted to L1 → Verified → Settled, with the RPC call and result behind every reached stage.
+4. **The merchant console.** Three balances, each with its source: settled to you (escrow Settled events), paid and in flight (`unsettledOf`), and the wallet balance (`balanceOf`). Also a gasless policy editor, payment links and signed webhooks.
 5. **Agent payments over HTTP 402** (`holdfast-exact` scheme), under the same delivery rules.
 6. **Public audit.** `pnpm verify` checks the contract and every settle against Aevum, with no keys.
 

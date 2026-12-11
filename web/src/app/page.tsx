@@ -154,7 +154,7 @@ export default function Home() {
               {[
                 ["Where the money goes at block 1", "Straight to the merchant", "Into a non-custodial escrow (Paid)"],
                 ["When the merchant is paid", "Immediately, before finality", "After the batch is verified (Settled)"],
-                ["What the buyer sees", "\u201cSuccess\u201d", "Paid → Batched → Virtualized → Verified → Settled, each with an RPC link"],
+                ["What the buyer sees", "\u201cSuccess\u201d", "Paid → Batched → Posted to L1 → Verified → Settled, each with an RPC link"],
                 ["If a rollback drops the payment", "Lost; nobody notices", "Detected by block hash; the same signed payment is re-submitted"],
                 ["Delivering goods", "Up to each app", "On-chain merchant policy: instant under a cap, otherwise at Settled"],
                 ["Agents (HTTP 402)", "—", "Signed quotes, budget and allowlist checks, hostile-402 refusal"],

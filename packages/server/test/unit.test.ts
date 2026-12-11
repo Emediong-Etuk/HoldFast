@@ -26,6 +26,7 @@ import {
   readSession,
   removeEndpoint,
   sessionToken,
+  settledTotal,
   signatureHeader,
   SsrfError,
   verifyWebhook,
@@ -295,5 +296,23 @@ describe("chain halt", () => {
     expect((await finalityNow(fake("sim", T - 3600), undefined, T * 1000 + 20_000)).halted).toBe(false);
     const ahead = await finalityNow(fake("cdk", T + 40), undefined, T * 1000 + 30_000);
     expect(ahead).toMatchObject({ halted: false, headAgeSec: 0 });
+  });
+});
+
+describe("merchant settled total", () => {
+  it("sums only this merchant's Settled payments, as bigint, whatever the address case", () => {
+    const db = openDb(":memory:");
+    const ins = db.$client.prepare(
+      `INSERT INTO payments (merchant, order_id, payer, amount, paid_tx, paid_block, paid_block_hash, state, stage, updated_at)
+       VALUES (?, ?, '0xp', ?, '0xt', 1, '0xh', ?, 'X', 0)`,
+    );
+    const m = "0x00000000000000000000000000000000000000aa";
+    ins.run(m, "1", "500000000000000000", "Settled");
+    ins.run(m, "2", "9007199254740993000", "Settled"); // past 2^53: must not lose precision
+    ins.run(m, "3", "1000000000000000000", "Paid");
+    ins.run(m, "4", "1000000000000000000", "Refunded");
+    ins.run("0x00000000000000000000000000000000000000bb", "5", "7", "Settled");
+    expect(settledTotal(db, m.toUpperCase().replace("0X", "0x"))).toEqual({ amount: 9507199254740993000n, count: 2 });
+    expect(settledTotal(db, "0x00000000000000000000000000000000000000cc")).toEqual({ amount: 0n, count: 0 });
   });
 });

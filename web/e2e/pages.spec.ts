@@ -64,3 +64,16 @@ test("both videos play from the site: pitch on / and both on /proof", async ({ p
   await expect(page.locator("video")).toHaveCount(2);
   await expect(page.locator('video source[src="/videos/tech.mp4"]')).toHaveCount(1);
 });
+
+test("merchant console: three sourced balances, and no 4xx call without a session", async ({ page }) => {
+  const failed: string[] = [];
+  page.on("response", (r) => {
+    if (r.url().includes("/api/") && r.status() >= 400) failed.push(`${r.status()} ${new URL(r.url()).pathname}`);
+  });
+  await page.goto("/merchant");
+  await expect(page.getByText("Settled to you")).toBeVisible();
+  await expect(page.getByText("Paid · in flight")).toBeVisible();
+  await expect(page.getByText("In your wallet")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(failed).toEqual([]);
+});

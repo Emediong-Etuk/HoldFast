@@ -65,6 +65,12 @@ export function listPayments(db: DB, where: { merchant?: string; payer?: string;
   return db.$client.prepare(sql).all(...args) as PaymentRow[];
 }
 
+/** Sum of a merchant's payments the escrow has released to it (Settled events), with the count. Amounts are summed as bigint. */
+export function settledTotal(db: DB, merchant: string): { amount: bigint; count: number } {
+  const rows = db.$client.prepare(`SELECT amount FROM payments WHERE merchant = ? AND state = 'Settled'`).all(merchant.toLowerCase()) as Array<{ amount: string }>;
+  return { amount: rows.reduce((s, r) => s + BigInt(r.amount), 0n), count: rows.length };
+}
+
 export function checkpoint(db: DB, deployBlock: bigint): bigint {
   const v = kvGet(db, "indexer.checkpoint");
   return v ? BigInt(v) : deployBlock - 1n;

@@ -19,6 +19,7 @@
  * covers the paid block); the keeper's own logs and /monitor show it was true at settle time.
  * Writes evidence/verify.json. Exit code 1 if any check fails.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createPublicClient, decodeEventLog, http, type Address, type Hex } from "viem";
@@ -54,17 +55,30 @@ const chainId = await pub.getChainId();
 const real = chainId === 44005;
 console.log(`Holdfast verifier · RPC ${RPC_URL} · chain ${chainId} · escrow ${escrow}\n`);
 
+// The compiled contract is needed only to compare bytecode. contracts/out is not committed, so on a fresh clone
+// build it once with Foundry; without Foundry that one check is skipped and every other check still runs.
+const artifactPath = resolve(ROOT, "contracts/out/HoldfastEscrow.sol/HoldfastEscrow.json");
+let artifactNote = "";
+if (!existsSync(artifactPath)) {
+  console.log("contracts/out is missing (it is not committed): running forge build once…");
+  const b = spawnSync("forge", ["build"], { cwd: resolve(ROOT, "contracts"), encoding: "utf8" });
+  if (b.error || b.status !== 0) artifactNote = b.error ? "Foundry is not installed (https://getfoundry.sh)" : `forge build failed: ${(b.stderr || b.stdout).trim().split("\n").pop()}`;
+}
+const artifact = existsSync(artifactPath) ? loadArtifact() : null;
+
 // 1. Bytecode
 const code = await pub.getCode({ address: escrow });
 if (!code || code === "0x") {
   add("bytecode", false, `no code at ${escrow}`);
+} else if (!artifact) {
+  add("bytecode", null, `skipped: ${artifactNote || "no compiled contract"}. Install Foundry to recompile and compare; the other checks do not need it`);
 } else {
-  const cmp = compareRuntime(code);
+  const cmp = compareRuntime(code, artifact);
   add("bytecode", cmp.matches, `${cmp.reason}; compiler ${cmp.compiler ?? "?"}; ${code.length / 2 - 1} bytes`);
 }
 
-// 2. No admin surface
-const abi = loadArtifact().abi ?? [];
+// 2. No admin surface (the compiled ABI, or the ABI committed in packages/aevum when Foundry is missing)
+const abi = (artifact?.abi ?? (holdfastEscrowAbi as unknown as Array<{ type: string; name?: string }>)) ?? [];
 const fns = abi.filter((x) => x.type === "function").map((x) => x.name ?? "");
 const bad = fns.filter((n) => FORBIDDEN.test(n));
 const [impl, admin] = await Promise.all([pub.getStorageAt({ address: escrow, slot: EIP1967_IMPL }), pub.getStorageAt({ address: escrow, slot: EIP1967_ADMIN })]);
@@ -187,5 +201,6 @@ const file = writeEvidence(real ? "verify.json" : "local-verify.json", {
   settled: settleRows,
   ok: failed.length === 0,
 });
-console.log(`\n${failed.length ? `FAILED ${failed.length} check(s)` : "ALL CHECKS PASSED"} · ${file}`);
+const skipped = checks.filter((c) => c.ok === null).length;
+console.log(`\n${failed.length ? `FAILED ${failed.length} check(s)` : skipped ? `ALL CHECKS PASSED (${skipped} skipped, see above)` : "ALL CHECKS PASSED"} · ${file}`);
 process.exit(failed.length ? 1 : 0);

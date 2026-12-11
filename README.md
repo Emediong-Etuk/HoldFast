@@ -16,7 +16,7 @@ No wallet, key or funds needed. The first visit can take about a minute while Re
 
 1. **Do:** open [/try](https://holdfast-bny6.onrender.com/try), keep the chain-pulse report (0.01 tUSD8), press **Create a demo wallet in this tab**, then **Get 0.01 demo tUSD8**, then **Sign & pay 0.01 tUSD8**, then **Collect my purchase** under the ladder. **See:** the drip and the payment, each an explorer link, and the report delivered at **Paid** ("instant tier"), because 0.01 is under the merchant's on-chain instant-delivery cap of 0.05. On 2026-12-10 the drip arrived in 11 s and the payment was Paid 2 s later.
 2. **Do:** press **Open the receipt**. **See:** the ladder Paid → Batched → Posted to L1 → Verified → Settled, each reached stage with the RPC call and result that proves it. On testnet it stops before Verified for now: Aevum's verifier has been stalled since 01:42 UTC on 2026-12-10, so nothing is shown as Settled.
-3. **Do:** press **New order**, pick **Pro dataset** (0.50 tUSD8), and pay the same way. The site sends one demo drip per network every 10 minutes, so either wait that long or switch to **My wallet**. **See:** **Collect my purchase** answers that 0.50 is above the instant-delivery cap, so it is delivered at Settled.
+3. **Do:** wait 10 minutes after step 1 (the site sends one demo drip per network every 10 minutes, and funds each demo wallet only once). Then press **discard** next to the burner address, press **Create a demo wallet in this tab** again, pick **Pro dataset** (0.50 tUSD8), press **Get 0.50 demo tUSD8**, **Sign & pay 0.50 tUSD8**, then **Collect my purchase**. To skip the wait, switch to **My wallet** and pay from a wallet that holds tUSD8. **See:** **Collect my purchase** explains that 0.50 is above the merchant's instant-delivery cap of 0.05, so delivery waits for Settled.
 4. **Do:** open [/agents](https://holdfast-bny6.onrender.com/agents) and press **3 × pulse (0.01)**. **See:** the agent checks the 402, signs locally and pays into the escrow, and the list of hostile 402s it refuses without signing; each is a test in `agent/test/agent.test.ts`. While Aevum's verifier is stalled, the demo agent's unsettled total is over the merchant's per-payer cap of 0.20 tUSD8, so its calls are held for Settled and the log says so. That is the exposure limit at work; a fresh payer under the cap is served at Paid, as in step 1.
 5. **Do:** `curl -i https://holdfast-bny6.onrender.com/api/agent/data/pulse`. **See:** `402` with `scheme: "holdfast-exact"`, a merchant-signed quote and the merchant's on-chain policy.
 6. **Do:** open [/proof](https://holdfast-bny6.onrender.com/proof). **See:** every real payment and its stage, the latest smoke run, the test counts and both videos.
@@ -30,7 +30,7 @@ No wallet, key or funds needed. The first visit can take about a minute while Re
 | --- | --- |
 | Live site | **[holdfast-bny6.onrender.com](https://holdfast-bny6.onrender.com)** · [health](https://holdfast-bny6.onrender.com/api/health) · [proof](https://holdfast-bny6.onrender.com/proof). Render free plan: the first visit after 15 idle minutes can take about a minute to wake |
 | Pitch video (2:29) | [`web/public/videos/pitch.mp4`](web/public/videos/pitch.mp4), also on `/` and `/proof`, with captions · narration and shot list: [docs/VIDEO_SCRIPTS.md](docs/VIDEO_SCRIPTS.md). The full ladder to Settled is shown on the local simulated chain, labelled on screen, because Aevum's verifier was stalled on recording day |
-| Technical walkthrough (2:42) | [`web/public/videos/tech.mp4`](web/public/videos/tech.mp4), also on `/proof`: architecture, the contract, the finality rule, the chaos test, a real payment on the explorer, `pnpm verify`, tests and limits. Both videos have a voiceover and burned-in captions. Its test counts (153, 22) predate two later tests; the current counts are in section 9 |
+| Technical walkthrough (2:42) | [`web/public/videos/tech.mp4`](web/public/videos/tech.mp4), also on `/proof`: architecture, the contract, the finality rule, the chaos test, a real payment on the explorer, `pnpm verify`, tests and limits. Both videos have a voiceover and burned-in captions. Its test counts (153, 22) predate four later tests; the current counts are in section 9 |
 | Take the tour | Open the site and press **Tour** in the header: 10 steps across the pages, and it resumes after each navigation |
 | Escrow on Aevum testnet | [`0xc25d924544cde3541abd5119cf7dd21cf7b68da0`](https://explorer-test.qday.info/address/0xc25d924544cde3541abd5119cf7dd21cf7b68da0) |
 | Every transaction | [docs/EVIDENCE.md](docs/EVIDENCE.md): what our scripts sent, plus every escrow transaction found on chain by `pnpm evidence:sync` |
@@ -165,6 +165,8 @@ pnpm install && pnpm verify && pnpm verify:bytecode
 
 `pnpm verify:bytecode` recompiles the contract and compares its runtime bytecode with `eth_getCode`.
 
+Build output is not committed. With Foundry installed, `pnpm verify` runs `forge build` once to compare bytecode; without it, verify skips only that check, says so, and ends `ALL CHECKS PASSED (1 skipped, see above)`. CI runs it this way on a clean checkout with no Foundry (job `verify-fresh-clone`).
+
 **c. Run the whole system locally:**
 
 ```bash
@@ -287,8 +289,8 @@ Full numbers are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md), generated by `pn
 | Contracts (Foundry: unit, 5 fuzz × 10,000 runs, 5 invariants × 256 × 100) | 75 passed, 0 failed |
 | Coverage, `HoldfastEscrow.sol` | lines 99.15 %, branches 100 %, functions 100 % |
 | Slither | 0 high, 0 medium (lows triaged in [slither-triage.json](docs/slither-triage.json)) |
-| TypeScript (Vitest): finality engine, keeper chaos test (rollback → re-submitted → settled once), relayer, 402 rail | 156 passed |
-| End to end (Playwright on the local stack, including mobile 390×844, reduced motion and axe) | 23 passed |
+| TypeScript (Vitest): finality engine, keeper chaos test (rollback → re-submitted → settled once), relayer, 402 rail | 157 passed |
+| End to end (Playwright on the local stack, including mobile 390×844, reduced motion and axe) | 24 passed |
 | Testnet smoke | `evidence/smoke-*.json` |
 
 ## 10. Environment variables
