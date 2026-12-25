@@ -314,6 +314,22 @@ The full list with comments is in [`.env.example`](.env.example).
 | `DRIP_DAILY_CAP`, `RELAYER_DAILY_TX_LIMIT`, `KEEPER_POLL_MS`, `MAX_AUTH_WINDOW_SEC`, `AUTH_WINDOW_MARGIN_SEC`, `LOG_LEVEL` | no | Operations |
 | `NEXT_PUBLIC_AEVUM_RPC_URL`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | no | Browser |
 
+## How it was built
+
+**1. The escrow contract.** [`HoldfastEscrow.sol`](contracts/src/HoldfastEscrow.sol) came first, with merchant-signed quotes, payment by signature and invariant tests. It has no admin functions, so there is no key that could take the funds.
+
+**2. A stand-in for Aevum.** On the real network, a payment takes over an hour to be verified. AevumSim compresses that into seconds and can also roll blocks back, so the slow and unlucky cases can be tested in minutes.
+
+**3. Finality and the keeper.** [`packages/finality`](packages/finality) decides which stage a payment has reached. The keeper watches the chain, settles payments once their batch is verified and sends webhooks. Chaos tests roll the chain back in the middle of a payment to check that it is still settled exactly once.
+
+**4. The web app and agent payments.** The shop, receipts, merchant pages and the agent payment route were built on the same packages, followed by browser tests.
+
+**5. The real testnet.** The network's servers didn't always agree with each other, so the code gained fresh reads, retries and extra confirmations. Measurements from these runs are saved in [`evidence/`](evidence).
+
+**6. Free hosting.** Render's free plan has no permanent disk, so the server rebuilds its database from the chain after a restart.
+
+**7. Reviewing it like a judge.** Four review passes followed the judge steps on the live site. They led to clearer messages for held orders, a banner for when the chain stalls and exact payment counts.
+
 ## 11. Honest limitations
 
 **What is real and what is simulated**
